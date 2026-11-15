@@ -1,16 +1,34 @@
 package com.garage.dto;
 
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Size;
 
 /**
  * DTO cập nhật thông tin xe.
- * Hỗ trợ cập nhật maHangXe và maModel (Backend validate model thuộc hãng).
+ * Cập nhật hãng/dòng bằng mã danh mục hoặc tên nhập tay; bỏ qua cả hai để giữ nguyên.
  */
 public class UpdateVehicleRequest {
 
     private Integer maHangXe;
     private Integer maModel;
+
+    @Size(max = 255, message = "Tên hãng xe không được vượt quá 255 ký tự")
+    private String hangXeNhapTay;
+    @Size(max = 100, message = "Tên dòng xe không được vượt quá 100 ký tự")
+    private String dongXeNhapTay;
+
+    public String getHangXeNhapTay() { return hangXeNhapTay; }
+    public void setHangXeNhapTay(String value) { hangXeNhapTay = value; }
+    public String getDongXeNhapTay() { return dongXeNhapTay; }
+    public void setDongXeNhapTay(String value) { dongXeNhapTay = value; }
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @AssertTrue(message = "Vui lòng chọn hãng và dòng xe trong danh sách, hoặc nhập đầy đủ tên hãng và dòng xe")
+    public boolean isVehicleIdentityValid() {
+        return VehicleIdentityValidation.isValid(maHangXe, maModel, hangXeNhapTay, dongXeNhapTay, true);
+    }
+
     private Integer namSanXuat;
 
     @Size(max = 50, message = "Màu xe không được vượt quá 50 ký tự")

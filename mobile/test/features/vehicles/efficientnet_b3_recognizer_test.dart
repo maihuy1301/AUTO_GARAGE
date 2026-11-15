@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:garage_mobile/features/vehicles/data/efficientnet_b3_recognizer.dart';
 
 void main() {
-  // Cấu trúc class_mapping.json của EfficientNet-B3 (870 lớp).
+  // Small label fixture for classification-policy tests; production labels come from assets.
   const classes = <Map<String, dynamic>>[
     {'index': 0, 'label': 'Toyota Vios', 'make': 'Toyota', 'model': 'Vios'},
     {'index': 1, 'label': 'Toyota Yaris', 'make': 'Toyota', 'model': 'Yaris'},

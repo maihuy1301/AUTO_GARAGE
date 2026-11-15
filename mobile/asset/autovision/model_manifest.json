@@ -1,8 +1,8 @@
 {
-  "version": "efficientnet_b3_vinfast_v5",
+  "version": "efficientnet_b3_basic_v8",
   "architecture": "efficientnet_b3",
   "model_format": "tflite",
-  "num_classes": 870,
+  "num_classes": 920,
   "input_size": 300,
   "input_channels": 3,
   "normalization": {
@@ -19,13 +19,26 @@
   },
   "temperature": 1.0,
   "quantization": "float32",
+  "output_type": "logits",
   "min_probability": 0.5,
   "min_margin": 0.1,
+  "source_checkpoint_sha256": "426dda45a6a17298bb4a94fcfa5fe1028ccefc9522145fe08c298c5549ce3afb",
+  "model_sha256": "0b3c564e22dff70cea22894067754d569624e4b80b86c2d54aa4a4036411ba0d",
   "preprocessing": {
-    "crop_policy": "center_crop_square",
-    "resize": 300,
+    "crop_policy": "resize_short_edge_then_center_crop",
+    "eval_resize": 320,
+    "crop_size": 300,
+    "interpolation": "bicubic",
     "normalize": "imagenet_mean_std",
     "channel_order": "RGB",
-    "pixel_range": "float32_0_1"
-  }
+    "pixel_range": "float32_0_1",
+    "implementation_note": "Dart image cubic; parity on samples is not pixel-identical Pillow equivalence."
+  },
+  "selected_epoch": 21,
+  "training_epochs": 24,
+  "label_scope": "make_basic_model",
+  "validation_selection": "macro_f1",
+  "source_class_mapping_sha256": "404741f8aaf592d5d099bfadf48b21af202ee82d1d3969d40d4f9d1d5fb1313b",
+  "parity_samples": 44,
+  "parity_max_abs_logit_difference": 9.1552734375e-05
 }

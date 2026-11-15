@@ -398,6 +398,8 @@ public class TechnicianExecutionService {
             if (xe != null) {
                 maXe = xe.getMaXe();
                 bienSoXe = xe.getBienSo();
+                tenHangXe = xe.getTenHangXe();
+                tenModel = xe.getTenModel();
                 if (xe.getModelXe() != null) {
                     maModel = xe.getModelXe().getMaModel();
                     tenModel = xe.getModelXe().getTenModel();

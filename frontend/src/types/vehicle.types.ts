@@ -3,9 +3,9 @@ export interface VehicleItem {
   maKhachHang?: number;
   tenChuXe?: string;
   bienSo: string;
-  maHangXe?: number;
+  maHangXe?: number | null;
   tenHangXe?: string;
-  maModel?: number;
+  maModel?: number | null;
   tenModel?: string;
   hangXe?: string; // Tương thích ngược nếu có
   model?: string;  // Tương thích ngược nếu có
@@ -20,10 +20,12 @@ export interface VehicleItem {
 export type VehicleResponse = VehicleItem;
 
 export interface CreateVehicleRequest {
+  hangXeNhapTay?: string;
+  dongXeNhapTay?: string;
   maKhachHang?: number;
   bienSo: string;
-  maHangXe: number;
-  maModel: number;
+  maHangXe?: number;
+  maModel?: number;
   namSanXuat?: number;
   mauXe?: string;
   soVIN?: string;
@@ -31,8 +33,10 @@ export interface CreateVehicleRequest {
 }
 
 export interface UpdateVehicleRequest {
-  maHangXe?: number;
-  maModel?: number;
+  hangXeNhapTay?: string;
+  dongXeNhapTay?: string;
+  maHangXe?: number | null;
+  maModel?: number | null;
   namSanXuat?: number;
   mauXe?: string;
   soVIN?: string;

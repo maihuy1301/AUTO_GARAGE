@@ -23,6 +23,17 @@ public class Xe {
     @JoinColumn(name = "MaModel")
     private ModelXe modelXe;
 
+    @Column(name = "HangXeNhapTay", length = 255)
+    private String hangXeNhapTay;
+    @Column(name = "DongXeNhapTay", length = 100)
+    private String dongXeNhapTay;
+
+    public String getHangXeNhapTay() { return hangXeNhapTay; }
+    public void setHangXeNhapTay(String value) { hangXeNhapTay = value; }
+    public String getDongXeNhapTay() { return dongXeNhapTay; }
+    public void setDongXeNhapTay(String value) { dongXeNhapTay = value; }
+
+
     @Column(name = "NamSanXuat")
     private Integer namSanXuat;
 
@@ -144,7 +155,7 @@ public class Xe {
         if (modelXe != null && modelXe.getHangXe() != null) {
             return modelXe.getHangXe().getTenHangXe();
         }
-        return null;
+        return hangXeNhapTay;
     }
 
     public String getHangXe() {
@@ -169,6 +180,6 @@ public class Xe {
         if (modelXe != null) {
             return modelXe.getTenModel();
         }
-        return null;
+        return dongXeNhapTay;
     }
 }

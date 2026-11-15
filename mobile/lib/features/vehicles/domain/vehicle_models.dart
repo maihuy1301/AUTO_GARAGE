@@ -84,24 +84,33 @@ class VehicleModel {
 
 class UpdateCustomerVehicle {
   const UpdateCustomerVehicle({
-    required this.brandId,
-    required this.modelId,
+    this.brandId,
+    this.modelId,
+    this.manualBrand,
+    this.manualModel,
     this.year,
     this.color = '',
     this.vin = '',
     this.odometer,
   });
 
-  final int brandId;
-  final int modelId;
+  final int? brandId;
+  final int? modelId;
+  final String? manualBrand;
+  final String? manualModel;
   final int? year;
   final String color;
   final String vin;
   final int? odometer;
 
   Map<String, dynamic> toJson() => {
-    'maHangXe': brandId,
-    'maModel': modelId,
+    if (manualBrand == null && manualModel == null) ...{
+      'maHangXe': brandId,
+      'maModel': modelId,
+    } else ...{
+      'hangXeNhapTay': manualBrand?.trim(),
+      'dongXeNhapTay': manualModel?.trim(),
+    },
     'namSanXuat': year,
     'mauXe': color.trim(),
     'soVIN': vin.trim().toUpperCase(),
@@ -112,8 +121,10 @@ class UpdateCustomerVehicle {
 class CreateCustomerVehicle {
   const CreateCustomerVehicle({
     required this.licensePlate,
-    required this.brandId,
-    required this.modelId,
+    this.brandId,
+    this.modelId,
+    this.manualBrand,
+    this.manualModel,
     this.year,
     this.color,
     this.vin,
@@ -121,8 +132,10 @@ class CreateCustomerVehicle {
   });
 
   final String licensePlate;
-  final int brandId;
-  final int modelId;
+  final int? brandId;
+  final int? modelId;
+  final String? manualBrand;
+  final String? manualModel;
   final int? year;
   final String? color;
   final String? vin;
@@ -130,8 +143,13 @@ class CreateCustomerVehicle {
 
   Map<String, dynamic> toJson() => {
     'bienSo': licensePlate.trim().toUpperCase(),
-    'maHangXe': brandId,
-    'maModel': modelId,
+    if (manualBrand == null && manualModel == null) ...{
+      'maHangXe': brandId,
+      'maModel': modelId,
+    } else ...{
+      'hangXeNhapTay': manualBrand?.trim(),
+      'dongXeNhapTay': manualModel?.trim(),
+    },
     'namSanXuat': year,
     'mauXe': _optional(color),
     'soVIN': _optional(vin)?.toUpperCase(),

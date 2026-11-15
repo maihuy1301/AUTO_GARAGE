@@ -85,7 +85,9 @@ CREATE TABLE Xe (
     MaXe INT IDENTITY(1,1) PRIMARY KEY,
 	MaKhachHang INT NOT NULL,
     BienSo VARCHAR(20) UNIQUE NOT NULL,
-    MaModel INT, --note: Backend cần xử lí các model thuộc về HangXe nào!
+    MaModel INT, -- Catalogue link, or NULL for an owner's manual description.
+    HangXeNhapTay NVARCHAR(255) NULL,
+    DongXeNhapTay NVARCHAR(100) NULL,
     NamSanXuat INT,
     MauXe NVARCHAR(50),
     SoVIN VARCHAR(50), --Số khung xe

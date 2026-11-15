@@ -548,6 +548,8 @@ public class InvoiceService {
             Xe xe = invoice.getPhieuSuaChua().getPhieuTiepNhan().getXe();
             if (xe != null) {
                 bienSoXe = xe.getBienSo();
+                tenHangXe = xe.getTenHangXe();
+                tenModel = xe.getTenModel();
                 if (xe.getModelXe() != null) {
                     tenModel = xe.getModelXe().getTenModel();
                     if (xe.getModelXe().getHangXe() != null) {

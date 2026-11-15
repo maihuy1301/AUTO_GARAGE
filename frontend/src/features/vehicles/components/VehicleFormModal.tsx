@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   VehicleResponse,
   CreateVehicleRequest,
@@ -32,6 +32,10 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
   const [bienSo, setBienSo] = useState<string>('');
   const [maHangXe, setMaHangXe] = useState<number | ''>('');
   const [maModel, setMaModel] = useState<number | ''>('');
+  const [manualEntry, setManualEntry] = useState(false);
+  const [manualBrand, setManualBrand] = useState('');
+  const [manualModel, setManualModel] = useState('');
+  const identityRevision = useRef(0);
   const [namSanXuat, setNamSanXuat] = useState<number | ''>('');
   const [mauXe, setMauXe] = useState<string>('');
   const [soVIN, setSoVIN] = useState<string>('');
@@ -95,7 +99,11 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
       setErrorMessage(null);
       setValidationErrors({});
 
+      identityRevision.current++;
       if (initialData) {
+        setManualEntry(!initialData.maHangXe || !initialData.maModel);
+        setManualBrand(initialData.tenHangXe || initialData.hangXe || '');
+        setManualModel(initialData.tenModel || initialData.model || '');
         setBienSo(initialData.bienSo || '');
         const brandId = initialData.maHangXe || '';
         const modelId = initialData.maModel || '';
@@ -118,6 +126,7 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
           setModelsList([]);
         }
       } else {
+        setManualEntry(false); setManualBrand(''); setManualModel('');
         setBienSo('');
         setMaHangXe('');
         setMaModel('');
@@ -133,6 +142,7 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
 
   // Handle Brand selection change -> Reset Model & Fetch cascading models
   const handleBrandChange = async (brandIdStr: string) => {
+    const revision = ++identityRevision.current;
     const brandId = brandIdStr ? Number(brandIdStr) : '';
     setMaHangXe(brandId);
     // Reset selected model
@@ -143,7 +153,12 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
       try {
         setIsLoadingModels(true);
         const models = await brandModelService.getModelsByBrand(brandId);
+        if (revision !== identityRevision.current) return;
         setModelsList(models);
+        if (models.length === 0) {
+          setManualBrand(brandsList.find(b => b.maHangXe === brandId)?.tenHangXe || '');
+          setManualModel(''); setManualEntry(true);
+        }
       } catch (err) {
         console.error('Failed to load models for selected brand:', err);
       } finally {
@@ -169,12 +184,12 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
       }
     }
 
-    if (!maHangXe) {
-      errors.maHangXe = 'Vui lòng chọn hãng xe';
-    }
-
-    if (!maModel) {
-      errors.maModel = 'Vui lòng chọn model xe';
+    if (manualEntry) {
+      if (!manualBrand.trim() || manualBrand.length > 255 || /[\x00-\x1f\x7f]/.test(manualBrand)) errors.maHangXe = 'Vui lòng nhập tên hãng xe hợp lệ';
+      if (!manualModel.trim() || manualModel.length > 100 || /[\x00-\x1f\x7f]/.test(manualModel)) errors.maModel = 'Vui lòng nhập tên dòng xe hợp lệ';
+    } else {
+      if (!maHangXe) errors.maHangXe = 'Vui lòng chọn hãng xe';
+      if (!maModel) errors.maModel = 'Vui lòng chọn dòng xe';
     }
 
     if (namSanXuat !== '') {
@@ -210,8 +225,8 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
 
       if (isEditMode) {
         const payload: UpdateVehicleRequest = {
-          maHangXe: Number(maHangXe),
-          maModel: Number(maModel),
+          ...(manualEntry ? { hangXeNhapTay: manualBrand.trim(), dongXeNhapTay: manualModel.trim() }
+            : { maHangXe: Number(maHangXe), maModel: Number(maModel) }),
           namSanXuat: namSanXuat !== '' ? Number(namSanXuat) : undefined,
           mauXe: mauXe.trim() || undefined,
           soVIN: soVIN.trim() || undefined,
@@ -222,8 +237,8 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
         const payload: CreateVehicleRequest = {
           maKhachHang: isAdmin && maKhachHang !== '' ? Number(maKhachHang) : undefined,
           bienSo: bienSo.trim().toUpperCase(),
-          maHangXe: Number(maHangXe),
-          maModel: Number(maModel),
+          ...(manualEntry ? { hangXeNhapTay: manualBrand.trim(), dongXeNhapTay: manualModel.trim() }
+            : { maHangXe: Number(maHangXe), maModel: Number(maModel) }),
           namSanXuat: namSanXuat !== '' ? Number(namSanXuat) : undefined,
           mauXe: mauXe.trim() || undefined,
           soVIN: soVIN.trim() || undefined,
@@ -333,6 +348,18 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
               </div>
             )}
 
+            <label style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '16px' }}>
+              <input type="checkbox" checked={manualEntry} disabled={isSubmitting}
+                onChange={e => {
+                  identityRevision.current++;
+                  if (e.target.checked) {
+                    if (!manualBrand) setManualBrand(brandsList.find(b => b.maHangXe === maHangXe)?.tenHangXe || '');
+                    if (!manualModel) setManualModel(modelsList.find(m => m.maModel === maModel)?.tenModel || '');
+                  }
+                  setManualEntry(e.target.checked); setValidationErrors({});
+                }} />
+              Tự nhập thông tin xe
+            </label>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '16px' }}>
               {/* Biển số xe */}
               <div className="form-group">
@@ -360,7 +387,10 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
                 <label className="form-label" style={{ fontWeight: 600 }}>
                   Hãng xe <span style={{ color: 'var(--color-danger-red)' }}>*</span>
                 </label>
-                {isLoadingBrands ? (
+                {manualEntry ? (
+                  <input aria-label="Hãng xe nhập tay" className="form-input" value={manualBrand}
+                    onChange={e => setManualBrand(e.target.value)} maxLength={255} disabled={isSubmitting} placeholder="Ví dụ: VinFast" />
+                ) : isLoadingBrands ? (
                   <div style={{ fontSize: '0.85rem', color: 'var(--color-outline)' }}>Đang tải danh mục hãng xe...</div>
                 ) : (
                   <select
@@ -387,9 +417,12 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
               {/* Dòng xe / Model (Cascading Dropdown Step 2) */}
               <div className="form-group">
                 <label className="form-label" style={{ fontWeight: 600 }}>
-                  Dòng xe (Model) <span style={{ color: 'var(--color-danger-red)' }}>*</span>
+                  Dòng xe <span style={{ color: 'var(--color-danger-red)' }}>*</span>
                 </label>
-                <select
+                {manualEntry ? (
+                  <input aria-label="Dòng xe nhập tay" className="form-input" value={manualModel}
+                    onChange={e => setManualModel(e.target.value)} maxLength={100} disabled={isSubmitting} placeholder="Ví dụ: VF 6" />
+                ) : (<select
                   className={`form-input ${validationErrors.maModel ? 'error' : ''}`}
                   value={maModel}
                   onChange={(e) => setMaModel(e.target.value ? Number(e.target.value) : '')}
@@ -399,17 +432,17 @@ export const VehicleFormModal: React.FC<VehicleFormModalProps> = ({
                     {!maHangXe
                       ? '-- Vui lòng chọn hãng xe trước --'
                       : isLoadingModels
-                      ? '-- Đang tải danh sách model... --'
+                      ? 'Đang tải dòng xe...'
                       : modelsList.length === 0
-                      ? '-- Không có model nào cho hãng này --'
-                      : '-- Chọn dòng xe (Model) --'}
+                      ? 'Bạn có thể tự nhập tên dòng xe'
+                      : '-- Chọn dòng xe --'}
                   </option>
                   {modelsList.map((m) => (
                     <option key={m.maModel} value={m.maModel}>
                       {m.tenModel}
                     </option>
                   ))}
-                </select>
+                </select>)}
                 {validationErrors.maModel && (
                   <div style={{ color: 'var(--color-danger-red)', fontSize: '0.75rem', marginTop: '4px' }}>
                     {validationErrors.maModel}

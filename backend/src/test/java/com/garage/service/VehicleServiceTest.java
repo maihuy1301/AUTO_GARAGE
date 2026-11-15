@@ -406,4 +406,68 @@ class VehicleServiceTest {
         assertThatThrownBy(() -> vehicleService.getVehicleById(999))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
+
+    @Test
+    void customer_manualDescription_isSavedWithoutCreatingCatalogueEntries() {
+        setCustomerAuth(user1, customer1);
+        CreateVehicleRequest request = new CreateVehicleRequest();
+        request.setBienSo("51A-98765");
+        request.setMaKhachHang(2); // Customer cannot override the JWT owner.
+        request.setHangXeNhapTay("  VinFast  ");
+        request.setDongXeNhapTay("  VF 6  ");
+        when(xeRepository.save(any(Xe.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        VehicleResponse result = vehicleService.createVehicle(request);
+        assertThat(result.getMaKhachHang()).isEqualTo(customer1.getMaKhachHang());
+        assertThat(result.getMaHangXe()).isNull();
+        assertThat(result.getMaModel()).isNull();
+        assertThat(result.getTenHangXe()).isEqualTo("VinFast");
+        assertThat(result.getTenModel()).isEqualTo("VF 6");
+        verifyNoInteractions(hangXeRepository, modelXeRepository);
+    }
+
+    @Test
+    void customer_catalogueVehicleCanBecomeManualAndReturnToCatalogue() {
+        setCustomerAuth(user1, customer1);
+        when(xeRepository.findByMaXeAndKhachHangMaKhachHang(100, 1)).thenReturn(Optional.of(vehicle1));
+        when(xeRepository.save(any(Xe.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        UpdateVehicleRequest manual = new UpdateVehicleRequest();
+        manual.setHangXeNhapTay("VinFast");
+        manual.setDongXeNhapTay("VF 6");
+        VehicleResponse first = vehicleService.updateVehicle(100, manual);
+        assertThat(first.getTenModel()).isEqualTo("VF 6");
+        assertThat(vehicle1.getModelXe()).isNull();
+        when(modelXeRepository.findById(10)).thenReturn(Optional.of(modelCamry));
+        UpdateVehicleRequest catalogue = new UpdateVehicleRequest();
+        catalogue.setMaHangXe(1); catalogue.setMaModel(10);
+        VehicleResponse second = vehicleService.updateVehicle(100, catalogue);
+        assertThat(second.getTenModel()).isEqualTo("Camry");
+        assertThat(vehicle1.getHangXeNhapTay()).isNull();
+        assertThat(vehicle1.getDongXeNhapTay()).isNull();
+    }
+
+    @Test
+    void manualIdentityCannotMixCatalogueIdsOrMissingNames() {
+        setCustomerAuth(user1, customer1);
+        CreateVehicleRequest request = new CreateVehicleRequest();
+        request.setBienSo("51A-98765");
+        request.setHangXeNhapTay("VinFast");
+        assertThatThrownBy(() -> vehicleService.createVehicle(request)).isInstanceOf(BadRequestException.class);
+        request.setDongXeNhapTay("VF 6"); request.setMaModel(10); request.setMaHangXe(1);
+        assertThatThrownBy(() -> vehicleService.createVehicle(request)).isInstanceOf(BadRequestException.class);
+        verify(xeRepository, never()).save(any());
+        verifyNoInteractions(hangXeRepository, modelXeRepository);
+    }
+
+    @Test
+    void partialUpdatePreservesExistingManualDescription() {
+        setCustomerAuth(user1, customer1);
+        vehicle1.setModelXe(null); vehicle1.setHangXeNhapTay("VinFast"); vehicle1.setDongXeNhapTay("VF 6");
+        when(xeRepository.findByMaXeAndKhachHangMaKhachHang(100, 1)).thenReturn(Optional.of(vehicle1));
+        when(xeRepository.save(any(Xe.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        UpdateVehicleRequest request = new UpdateVehicleRequest(); request.setMauXe("Trắng");
+        VehicleResponse result = vehicleService.updateVehicle(100, request);
+        assertThat(result.getTenHangXe()).isEqualTo("VinFast");
+        assertThat(result.getTenModel()).isEqualTo("VF 6");
+        assertThat(result.getMauXe()).isEqualTo("Trắng");
+    }
 }

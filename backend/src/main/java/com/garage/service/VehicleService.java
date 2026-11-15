@@ -137,7 +137,11 @@ public class VehicleService {
         }
 
         // Validate Brand & Model relationship
-        ModelXe modelXe = validateBrandAndModel(request.getMaHangXe(), request.getMaModel());
+        if (!request.isVehicleIdentityValid()) {
+            throw new BadRequestException("Model xe không được để trống; bạn cũng có thể nhập đầy đủ tên hãng và dòng xe");
+        }
+        ModelXe modelXe = request.getMaModel() == null ? null
+                : validateBrandAndModel(request.getMaHangXe(), request.getMaModel());
 
         validateBienSoUnique(request.getBienSo(), null);
         if (request.getSoVIN() != null && !request.getSoVIN().isBlank()) {
@@ -149,6 +153,10 @@ public class VehicleService {
         xe.setKhachHang(owner);
         xe.setBienSo(request.getBienSo().trim());
         xe.setModelXe(modelXe);
+        if (modelXe == null) {
+            xe.setHangXeNhapTay(request.getHangXeNhapTay().strip());
+            xe.setDongXeNhapTay(request.getDongXeNhapTay().strip());
+        }
         xe.setNamSanXuat(request.getNamSanXuat());
         xe.setMauXe(request.getMauXe());
         xe.setSoVIN(request.getSoVIN());
@@ -300,9 +308,18 @@ public class VehicleService {
 
     private void applyVehicleUpdate(Xe xe, UpdateVehicleRequest request) {
         validateVehicleData(request.getNamSanXuat(), request.getSoKmHienTai());
+        if (!request.isVehicleIdentityValid()) {
+            throw new BadRequestException("Vui lòng nhập đầy đủ tên hãng và dòng xe, hoặc chọn trong danh sách");
+        }
         if (request.getMaModel() != null) {
             ModelXe modelXe = validateBrandAndModel(request.getMaHangXe(), request.getMaModel());
             xe.setModelXe(modelXe);
+            xe.setHangXeNhapTay(null);
+            xe.setDongXeNhapTay(null);
+        } else if (request.getHangXeNhapTay() != null) {
+            xe.setModelXe(null);
+            xe.setHangXeNhapTay(request.getHangXeNhapTay().strip());
+            xe.setDongXeNhapTay(request.getDongXeNhapTay().strip());
         }
         if (request.getNamSanXuat() != null) xe.setNamSanXuat(request.getNamSanXuat());
         if (request.getMauXe() != null) xe.setMauXe(request.getMauXe());
@@ -318,9 +335,9 @@ public class VehicleService {
         }
 
         Integer maHangXe = null;
-        String tenHangXe = null;
+        String tenHangXe = xe.getTenHangXe();
         Integer maModel = null;
-        String tenModel = null;
+        String tenModel = xe.getTenModel();
 
         if (xe.getModelXe() != null) {
             maModel = xe.getModelXe().getMaModel();

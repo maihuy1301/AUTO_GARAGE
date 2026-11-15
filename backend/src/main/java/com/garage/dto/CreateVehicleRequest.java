@@ -2,12 +2,12 @@ package com.garage.dto;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Size;
 
 /**
  * DTO tạo xe mới.
- * Cascading Dropdown: maHangXe và maModel đều được gửi từ client.
+ * Chọn maHangXe/maModel từ danh mục hoặc nhập hangXeNhapTay/dongXeNhapTay.
  * Backend tự xác định owner từ JWT (hoặc maKhachHang nếu là SYSTEM_ADMIN).
  */
 public class CreateVehicleRequest {
@@ -22,11 +22,26 @@ public class CreateVehicleRequest {
     @Size(max = 20, message = "Biển số xe không được vượt quá 20 ký tự")
     private String bienSo;
 
-    @NotNull(message = "Hãng xe không được để trống")
     private Integer maHangXe;
 
-    @NotNull(message = "Model xe không được để trống")
     private Integer maModel;
+
+    @Size(max = 255, message = "Tên hãng xe không được vượt quá 255 ký tự")
+    private String hangXeNhapTay;
+    @Size(max = 100, message = "Tên dòng xe không được vượt quá 100 ký tự")
+    private String dongXeNhapTay;
+
+    public String getHangXeNhapTay() { return hangXeNhapTay; }
+    public void setHangXeNhapTay(String value) { hangXeNhapTay = value; }
+    public String getDongXeNhapTay() { return dongXeNhapTay; }
+    public void setDongXeNhapTay(String value) { dongXeNhapTay = value; }
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @AssertTrue(message = "Vui lòng chọn hãng và dòng xe trong danh sách, hoặc nhập đầy đủ tên hãng và dòng xe")
+    public boolean isVehicleIdentityValid() {
+        return VehicleIdentityValidation.isValid(maHangXe, maModel, hangXeNhapTay, dongXeNhapTay, false);
+    }
+
 
     private Integer namSanXuat;
 

@@ -70,6 +70,10 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
   final _color = TextEditingController();
   final _odometer = TextEditingController();
   final _vin = TextEditingController();
+  final _brandText = TextEditingController();
+  final _modelText = TextEditingController();
+  bool _manualEntry = false;
+  int _identityRevision = 0;
   List<VehicleBrand> _brands = const [];
   List<VehicleModel> _models = const [];
   int? _selectedBrandId;
@@ -95,6 +99,9 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
     final vehicle = widget.vehicle;
     if (vehicle != null) {
       _plate.text = vehicle.licensePlate;
+      _brandText.text = vehicle.brand;
+      _modelText.text = vehicle.model;
+      _manualEntry = vehicle.brandId == null || vehicle.modelId == null;
       _year.text = vehicle.year?.toString() ?? '';
       _color.text = vehicle.color;
       _odometer.text = vehicle.odometer?.toString() ?? '';
@@ -105,7 +112,15 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
 
   @override
   void dispose() {
-    for (final controller in [_plate, _year, _color, _odometer, _vin]) {
+    for (final controller in [
+      _plate,
+      _year,
+      _color,
+      _odometer,
+      _vin,
+      _brandText,
+      _modelText,
+    ]) {
       controller.dispose();
     }
     super.dispose();
@@ -126,11 +141,14 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
       setState(() {
         _brands = brands;
         if (brands.isEmpty) {
-          _catalogError = 'Garage chưa cấu hình hãng xe đang hoạt động.';
+          _catalogError =
+              'Danh sách hãng xe đang trống. Bạn có thể tự nhập thông tin xe.';
+          _manualEntry = true;
         }
       });
       final vehicle = widget.vehicle;
       if (vehicle != null &&
+          !_manualEntry &&
           brands.any((brand) => brand.id == vehicle.brandId)) {
         await _selectBrand(vehicle.brandId);
         if (!mounted) return;
@@ -146,6 +164,7 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
   }
 
   Future<void> _selectBrand(int? brandId) async {
+    final revision = ++_identityRevision;
     setState(() {
       _selectedBrandId = brandId;
       _selectedModelId = null;
@@ -157,11 +176,22 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
 
     try {
       final models = await widget.gateway.loadModels(brandId);
-      if (!mounted || _selectedBrandId != brandId) return;
+      if (!mounted ||
+          _selectedBrandId != brandId ||
+          revision != _identityRevision) {
+        return;
+      }
       setState(() {
         _models = models;
         if (models.isEmpty) {
-          _catalogError = 'Hãng xe đã chọn chưa có model đang hoạt động.';
+          _catalogError =
+              'Hãng này chưa có dòng xe trong danh sách. Bạn có thể nhập tên xe của mình.';
+          if (!_manualEntry) {
+            _brandText.text = _brands.firstWhere((b) => b.id == brandId).name;
+            _modelText.clear();
+          }
+          _manualEntry = true;
+          _identityRevision++;
         }
       });
     } on VehicleException catch (error) {
@@ -206,8 +236,10 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
           ? await widget.gateway.updateVehicle(
               widget.vehicle!.id,
               UpdateCustomerVehicle(
-                brandId: _selectedBrandId!,
-                modelId: _selectedModelId!,
+                brandId: _manualEntry ? null : _selectedBrandId,
+                modelId: _manualEntry ? null : _selectedModelId,
+                manualBrand: _manualEntry ? _brandText.text : null,
+                manualModel: _manualEntry ? _modelText.text : null,
                 year: int.tryParse(_year.text) ?? widget.vehicle!.year,
                 color: _color.text,
                 odometer:
@@ -218,8 +250,10 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
           : await widget.gateway.createVehicle(
               CreateCustomerVehicle(
                 licensePlate: _plate.text,
-                brandId: _selectedBrandId!,
-                modelId: _selectedModelId!,
+                brandId: _manualEntry ? null : _selectedBrandId,
+                modelId: _manualEntry ? null : _selectedModelId,
+                manualBrand: _manualEntry ? _brandText.text : null,
+                manualModel: _manualEntry ? _modelText.text : null,
                 year: int.tryParse(_year.text),
                 color: _color.text,
                 odometer: int.tryParse(_odometer.text),
@@ -255,12 +289,6 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
-  }
-
-  String? _maxLength(String? value, int max, String label) {
-    return (value?.trim().length ?? 0) > max
-        ? '$label không được vượt quá $max ký tự.'
-        : null;
   }
 
   Future<void> _chooseImageSource() async {
@@ -352,11 +380,14 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
       final result = await widget.recognizer.recognize(image.path);
       if (!mounted || version != _imageVersion) return;
       setState(() => _recognition = result);
-    } on Object {
+    } on Object catch (error, stack) {
+      if (kDebugMode) {
+        debugPrint('EfficientNet-B3 recognition failed: $error\n$stack');
+      }
       if (mounted && version == _imageVersion) {
         setState(
           () => _recognitionError =
-              'Không thể nhận diện ảnh xe trên thiết bị. Vui lòng chọn hãng và dòng xe thủ công.',
+              'Không nhận diện được lúc này. Bạn thử lại hoặc tự nhập thông tin xe nhé.',
         );
       }
     } finally {
@@ -366,129 +397,107 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
     }
   }
 
+  void _setManualEntry(bool enabled, {String? brand, String? model}) {
+    if (enabled) {
+      if (brand != null) {
+        _brandText.text = brand;
+      } else if (_brandText.text.isEmpty && _selectedBrandId != null) {
+        final selected = _brands.where((b) => b.id == _selectedBrandId);
+        if (selected.isNotEmpty) _brandText.text = selected.first.name;
+      }
+      if (model != null) {
+        _modelText.text = model;
+      } else if (_modelText.text.isEmpty && _selectedModelId != null) {
+        final selected = _models.where((m) => m.id == _selectedModelId);
+        if (selected.isNotEmpty) _modelText.text = selected.first.name;
+      }
+    }
+    setState(() {
+      _manualEntry = enabled;
+      _identityRevision++;
+      _recognitionError = null;
+    });
+  }
+
   Future<void> _applyRecognition() async {
-    final rec = _recognition;
-    if (rec == null) return;
-
-    // Nếu mô hình nhận diện là xe lạ / không chắc chắn -> gán vào loại xe "Khác"
-    if (rec.isOther || !rec.accepted || rec.suggestion == null) {
-      final otherBrand = _brands.where(
-        (b) =>
-            b.name.toLowerCase().contains('khác') ||
-            b.name.toLowerCase() == 'other',
-      );
-      if (otherBrand.isNotEmpty) {
-        final otherBrandId = otherBrand.first.id;
-        setState(() => _isLoadingModels = true);
-        try {
-          final models = await widget.gateway.loadModels(otherBrandId);
-          if (!mounted) return;
-          final otherModel = models.where(
-            (m) =>
-                m.name.toLowerCase().contains('khác') ||
-                m.name.toLowerCase() == 'other',
-          );
-          setState(() {
-            _selectedBrandId = otherBrandId;
-            _models = models;
-            _selectedModelId =
-                otherModel.isNotEmpty ? otherModel.first.id : null;
-            _catalogError = null;
-            _recognitionError = null;
-          });
-        } on VehicleException catch (error) {
-          if (mounted) setState(() => _recognitionError = error.message);
-        } finally {
-          if (mounted) setState(() => _isLoadingModels = false);
-        }
-      } else {
-        setState(
-          () => _recognitionError =
-              'Danh mục garage chưa có hãng "Khác". Vui lòng chọn thủ công.',
-        );
-      }
+    final result = _recognition;
+    if (result == null) return;
+    final suggestion = result.accepted
+        ? result.suggestion
+        : result.topCandidate;
+    if (suggestion == null || suggestion.make == 'Khác') {
+      _setManualEntry(true);
       return;
     }
-
-    final suggestion = rec.suggestion!;
-    final brand = _brands.where(
-      (item) => _sameCatalogName(item.name, suggestion.make),
+    if (!result.accepted) {
+      final revision = _identityRevision;
+      final imageVersion = _imageVersion;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Kiểm tra thông tin xe'),
+          content: Text(
+            'Hãng: ${suggestion.make}\nDòng xe: ${suggestion.model}\n\n'
+            'Bạn xác nhận đây là xe của mình? Thông tin sẽ được điền vào form và bạn vẫn có thể sửa lại.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Quay lại'),
+            ),
+            FilledButton(
+              key: const ValueKey('vehicle-confirm-candidate-button'),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Đúng, áp dụng'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted ||
+          confirmed != true ||
+          result != _recognition ||
+          revision != _identityRevision ||
+          imageVersion != _imageVersion) {
+        return;
+      }
+    }
+    final brands = _brands.where(
+      (b) => _sameCatalogName(b.name, suggestion.make),
     );
-    if (brand.isEmpty) {
-      // Nếu hãng nhận diện chưa có trong database -> fallback về "Khác"
-      final otherBrand = _brands.where(
-        (b) =>
-            b.name.toLowerCase().contains('khác') ||
-            b.name.toLowerCase() == 'other',
-      );
-      if (otherBrand.isNotEmpty) {
-        final otherBrandId = otherBrand.first.id;
-        setState(() => _isLoadingModels = true);
-        try {
-          final models = await widget.gateway.loadModels(otherBrandId);
-          if (!mounted) return;
-          final otherModel = models.where(
-            (m) =>
-                m.name.toLowerCase().contains('khác') ||
-                m.name.toLowerCase() == 'other',
-          );
-          setState(() {
-            _selectedBrandId = otherBrandId;
-            _models = models;
-            _selectedModelId =
-                otherModel.isNotEmpty ? otherModel.first.id : null;
-            _catalogError = null;
-            _recognitionError = null;
-          });
-        } on VehicleException catch (error) {
-          if (mounted) setState(() => _recognitionError = error.message);
-        } finally {
-          if (mounted) setState(() => _isLoadingModels = false);
-        }
-      } else {
-        setState(
-          () => _recognitionError =
-              'Hãng ${suggestion.make} chưa có trong danh mục garage. Vui lòng chọn thủ công.',
-        );
-      }
+    if (brands.isEmpty || _manualEntry) {
+      _setManualEntry(true, brand: suggestion.make, model: suggestion.model);
       return;
     }
-
-    final version = _imageVersion;
-    final previousBrandId = _selectedBrandId;
-    final previousModelId = _selectedModelId;
+    final revision = _identityRevision;
+    final imageVersion = _imageVersion;
     setState(() => _isLoadingModels = true);
     try {
-      final models = await widget.gateway.loadModels(brand.first.id);
+      final models = await widget.gateway.loadModels(brands.first.id);
       if (!mounted ||
-          version != _imageVersion ||
-          previousBrandId != _selectedBrandId ||
-          previousModelId != _selectedModelId) {
+          revision != _identityRevision ||
+          imageVersion != _imageVersion) {
         return;
       }
       final matched = models.where(
-        (item) => _sameCatalogName(item.name, suggestion.model),
+        (m) => _sameCatalogName(m.name, suggestion.model),
       );
-      final modelId = matched.isNotEmpty
-          ? matched.first.id
-          : models
-              .where(
-                (m) =>
-                    m.name.toLowerCase().contains('khác') ||
-                    m.name.toLowerCase() == 'other',
-              )
-              .firstOrNull
-              ?.id;
-
+      if (matched.isEmpty) {
+        _setManualEntry(true, brand: suggestion.make, model: suggestion.model);
+        return;
+      }
       setState(() {
-        _selectedBrandId = brand.first.id;
+        _selectedBrandId = brands.first.id;
+        _selectedModelId = matched.first.id;
         _models = models;
-        _selectedModelId = modelId;
         _catalogError = null;
         _recognitionError = null;
       });
-    } on VehicleException catch (error) {
-      if (mounted) setState(() => _recognitionError = error.message);
+    } on VehicleException {
+      if (mounted &&
+          revision == _identityRevision &&
+          imageVersion == _imageVersion) {
+        _setManualEntry(true, brand: suggestion.make, model: suggestion.model);
+      }
     } finally {
       if (mounted) setState(() => _isLoadingModels = false);
     }
@@ -795,6 +804,18 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
                 ),
               ),
               const SizedBox(height: 16),
+              SwitchListTile.adaptive(
+                key: const ValueKey('vehicle-manual-entry-toggle'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Tự nhập thông tin xe'),
+                subtitle: const Text(
+                  'Nhập hãng và dòng xe nếu bạn không thấy trong danh sách.',
+                ),
+                value: _manualEntry,
+                onChanged: _isSubmitting
+                    ? null
+                    : (value) => _setManualEntry(value),
+              ),
               if (_catalogError != null) ...[
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -883,40 +904,61 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
                     child: _VehicleFormField(
                       label: 'Hãng xe',
                       required: true,
-                      child: SizedBox(
-                        key: const ValueKey('vehicle-brand-field'),
-                        child: DropdownButtonFormField<int>(
-                          key: ValueKey(
-                            'vehicle-brand-dropdown-${_selectedBrandId ?? 0}',
-                          ),
-                          initialValue: _selectedBrandId,
-                          isExpanded: true,
-                          decoration: _fieldDecoration(
-                            hintText: _isLoadingBrands
-                                ? 'Đang tải hãng xe...'
-                                : 'Chọn hãng xe',
-                          ),
-                          items: _brands
-                              .map(
-                                (brand) => DropdownMenuItem<int>(
-                                  value: brand.id,
-                                  child: Text(
-                                    brand.name,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
+                      child: _manualEntry
+                          ? TextFormField(
+                              key: const ValueKey('vehicle-brand-manual-field'),
+                              controller: _brandText,
+                              enabled: !_isSubmitting,
+                              textCapitalization: TextCapitalization.words,
+                              maxLength: 255,
+                              decoration: _fieldDecoration(
+                                hintText: 'Ví dụ: VinFast',
+                              ),
+                              validator: (value) =>
+                                  value == null || value.trim().isEmpty
+                                  ? 'Vui lòng nhập hãng xe.'
+                                  : value.trim().length > 255 ||
+                                        RegExp(
+                                          r'[\x00-\x1f\x7f]',
+                                        ).hasMatch(value)
+                                  ? 'Tên hãng xe không hợp lệ.'
+                                  : null,
+                            )
+                          : SizedBox(
+                              key: const ValueKey('vehicle-brand-field'),
+                              child: DropdownButtonFormField<int>(
+                                key: ValueKey(
+                                  'vehicle-brand-dropdown-${_selectedBrandId ?? 0}',
                                 ),
-                              )
-                              .toList(growable: false),
-                          onChanged:
-                              _isSubmitting ||
-                                  _isLoadingBrands ||
-                                  _brands.isEmpty
-                              ? null
-                              : _selectBrand,
-                          validator: (value) =>
-                              value == null ? 'Vui lòng chọn hãng xe.' : null,
-                        ),
-                      ),
+                                initialValue: _selectedBrandId,
+                                isExpanded: true,
+                                decoration: _fieldDecoration(
+                                  hintText: _isLoadingBrands
+                                      ? 'Đang tải hãng xe...'
+                                      : 'Chọn hãng xe',
+                                ),
+                                items: _brands
+                                    .map(
+                                      (brand) => DropdownMenuItem<int>(
+                                        value: brand.id,
+                                        child: Text(
+                                          brand.name,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    )
+                                    .toList(growable: false),
+                                onChanged:
+                                    _isSubmitting ||
+                                        _isLoadingBrands ||
+                                        _brands.isEmpty
+                                    ? null
+                                    : _selectBrand,
+                                validator: (value) => value == null
+                                    ? 'Vui lòng chọn hãng xe.'
+                                    : null,
+                              ),
+                            ),
                     ),
                   ),
                 ],
@@ -936,45 +978,67 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
                   Expanded(
                     flex: 3,
                     child: _VehicleFormField(
-                      label: 'Dòng xe / Model',
+                      label: 'Dòng xe',
                       required: true,
-                      child: SizedBox(
-                        key: const ValueKey('vehicle-model-field'),
-                        child: DropdownButtonFormField<int>(
-                          key: ValueKey(
-                            'vehicle-model-dropdown-${_selectedBrandId ?? 0}-${_selectedModelId ?? 0}',
-                          ),
-                          initialValue: _selectedModelId,
-                          isExpanded: true,
-                          decoration: _fieldDecoration(
-                            hintText: _selectedBrandId == null
-                                ? 'Chọn hãng trước'
-                                : _isLoadingModels
-                                ? 'Đang tải model...'
-                                : 'Chọn model xe',
-                          ),
-                          items: _models
-                              .map(
-                                (model) => DropdownMenuItem<int>(
-                                  value: model.id,
-                                  child: Text(
-                                    model.name,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
+                      child: _manualEntry
+                          ? TextFormField(
+                              key: const ValueKey('vehicle-model-manual-field'),
+                              controller: _modelText,
+                              enabled: !_isSubmitting,
+                              textCapitalization: TextCapitalization.words,
+                              maxLength: 100,
+                              decoration: _fieldDecoration(
+                                hintText: 'Ví dụ: VF 6',
+                              ),
+                              validator: (value) =>
+                                  value == null || value.trim().isEmpty
+                                  ? 'Vui lòng nhập dòng xe.'
+                                  : value.trim().length > 100 ||
+                                        RegExp(
+                                          r'[\x00-\x1f\x7f]',
+                                        ).hasMatch(value)
+                                  ? 'Tên dòng xe không hợp lệ.'
+                                  : null,
+                            )
+                          : SizedBox(
+                              key: const ValueKey('vehicle-model-field'),
+                              child: DropdownButtonFormField<int>(
+                                key: ValueKey(
+                                  'vehicle-model-dropdown-${_selectedBrandId ?? 0}-${_selectedModelId ?? 0}',
                                 ),
-                              )
-                              .toList(growable: false),
-                          onChanged:
-                              _isSubmitting ||
-                                  _isLoadingModels ||
-                                  _models.isEmpty
-                              ? null
-                              : (value) =>
-                                    setState(() => _selectedModelId = value),
-                          validator: (value) =>
-                              value == null ? 'Vui lòng chọn model xe.' : null,
-                        ),
-                      ),
+                                initialValue: _selectedModelId,
+                                isExpanded: true,
+                                decoration: _fieldDecoration(
+                                  hintText: _selectedBrandId == null
+                                      ? 'Chọn hãng trước'
+                                      : _isLoadingModels
+                                      ? 'Đang tải dòng xe...'
+                                      : 'Chọn dòng xe',
+                                ),
+                                items: _models
+                                    .map(
+                                      (model) => DropdownMenuItem<int>(
+                                        value: model.id,
+                                        child: Text(
+                                          model.name,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    )
+                                    .toList(growable: false),
+                                onChanged:
+                                    _isSubmitting ||
+                                        _isLoadingModels ||
+                                        _models.isEmpty
+                                    ? null
+                                    : (value) => setState(
+                                        () => _selectedModelId = value,
+                                      ),
+                                validator: (value) => value == null
+                                    ? 'Vui lòng chọn dòng xe.'
+                                    : null,
+                              ),
+                            ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -1115,18 +1179,38 @@ class _VehicleFormSheetState extends State<_VehicleFormSheet> {
                 const SizedBox(height: 8),
                 Text(
                   _recognition!.isOther || _recognition!.suggestion == null
-                      ? 'Không nhận diện được xe (đã liệt kê vào loại xe: Khác). Hãy kiểm tra trước khi áp dụng.'
-                      : 'Nhận diện được: ${_recognition!.suggestion!.make} ${_recognition!.suggestion!.model} (${(_recognition!.suggestion!.confidence * 100).toStringAsFixed(0)}%). Hãy kiểm tra trước khi áp dụng.',
+                      ? (_recognition!.topCandidate != null
+                            ? 'Bạn kiểm tra giúp hãng và dòng xe được gợi ý bên dưới.'
+                            : 'Chưa nhận diện được xe trong ảnh này. Bạn có thể thử ảnh khác hoặc tự nhập thông tin.')
+                      : 'Gợi ý: ${_recognition!.suggestion!.make} ${_recognition!.suggestion!.model}. Hãy kiểm tra trước khi áp dụng.',
                   key: const ValueKey('vehicle-autovision-result'),
                 ),
+                if (_recognition!.isOther && _recognition!.topCandidate != null)
+                  Text(
+                    'Gợi ý để bạn kiểm tra: ${_recognition!.topCandidate!.make} ${_recognition!.topCandidate!.model}.',
+                    key: const ValueKey(
+                      'vehicle-recognition-unconfirmed-candidate',
+                    ),
+                  ),
                 TextButton(
                   key: const ValueKey('vehicle-autovision-apply'),
-                  onPressed:
-                      _isLoadingBrands || _isLoadingModels || _isSubmitting
-                          ? null
-                          : _applyRecognition,
-                  child: const Text('Áp dụng thông tin hãng và dòng xe'),
+                  onPressed: _isSubmitting ? null : _applyRecognition,
+                  child: Text(
+                    _recognition!.isOther
+                        ? (_recognition!.topCandidate != null
+                              ? 'Kiểm tra và sử dụng'
+                              : 'Tự nhập thông tin xe')
+                        : 'Áp dụng thông tin hãng và dòng xe',
+                  ),
                 ),
+                if (_recognition!.isOther && _recognition!.topCandidate != null)
+                  TextButton(
+                    key: const ValueKey('vehicle-recognition-enter-manually'),
+                    onPressed: _isSubmitting
+                        ? null
+                        : () => _setManualEntry(true),
+                    child: const Text('Tự nhập thông tin xe'),
+                  ),
               ],
               if (_recognitionError != null)
                 Text(
