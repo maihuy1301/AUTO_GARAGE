@@ -58,7 +58,6 @@ Thumbs.db
 # Build / cache 
 .cache/
 
-# Local thesis reports and diagram exports
-/docs/bao_cao/
-/docs/uml/
+# Local documentation, thesis reports and diagram exports
+/docs/
 *.docx

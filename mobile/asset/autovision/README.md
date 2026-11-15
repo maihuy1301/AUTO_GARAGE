@@ -16,6 +16,12 @@
 - TFLite SHA256: `0b3c564e22dff70cea22894067754d569624e4b80b86c2d54aa4a4036411ba0d`.
 - 44 ảnh được kiểm tra cả tensor chuẩn và tensor do chính Flutter xuất: 88/88 phép so sánh giữ nguyên Top-1 so với PyTorch; sai lệch logits tuyệt đối tối đa `0.000091552734375`.
 - Đây là kiểm tra chuyển đổi và tích hợp, không phải phép đo accuracy mới. Pillow và Dart cubic có thể xử lý pixel khác nhau; parity được kiểm trên cùng tensor đầu vào cho từng phép so sánh.
-- Thông số phát hành: `docs/efficientnet_b3/v8_release_summary.json`. Hướng dẫn commit, clone và cập nhật database: `docs/efficientnet_b3/UPGRADE_V5_TO_V8.md`.
+- Phiên bản, số lớp, epoch, tiền xử lý và hash trọng số được lưu trong `model_manifest.json` cùng thư mục. Ứng dụng không cần thư mục tài liệu để chạy.
 
 Các tệp thông báo bản quyền AutoVision cũ được giữ để truy vết phần tích hợp trước; không dùng tên thư mục hoặc tệp LICENSE đó để mô tả tác giả của trọng số V8. Quá trình train và nguồn dữ liệu V8 được lưu trong dự án AI_CAR.
+
+## Sau khi pull bản mới
+
+Từ root repository, chạy `./mobile/scripts/stage_autovision.ps1` để kiểm tra đủ model, nhãn và manifest V8. Cần build/cài lại app khi đổi asset model; hot reload không bảo đảm nạp trọng số mới.
+
+Nếu dùng database cũ, chạy `./database/apply-vehicle-manual-migration.ps1` khi SQL Server đang hoạt động, trước khi khởi động backend mới. Migration chỉ thêm hai cột nullable `HangXeNhapTay`, `DongXeNhapTay` nếu chưa có; giữ dữ liệu xe hiện tại. Database mới tạo từ schema đi cùng code đã có hai cột này.

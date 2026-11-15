@@ -42,8 +42,6 @@ $files = @(
     'database/apply-vehicle-manual-migration.ps1'
     'frontend/src/features/vehicles/components/VehicleFormModal.tsx'
     'frontend/src/types/vehicle.types.ts'
-    'docs/efficientnet_b3/UPGRADE_V5_TO_V8.md'
-    'docs/efficientnet_b3/v8_release_summary.json'
     'scripts/prepare-v8-commit.ps1'
 )
 if ($Scope -eq 'ModelOnly') {
@@ -56,10 +54,11 @@ if ($Scope -eq 'ModelOnly') {
         'mobile/lib/features/vehicles/data/efficientnet_b3_recognizer.dart'
         'mobile/test/features/vehicles/efficientnet_b3_preprocessing_test.dart'
         'mobile/test/features/vehicles/v8_model_assets_test.dart'
-        'docs/efficientnet_b3/UPGRADE_V5_TO_V8.md'
-        'docs/efficientnet_b3/v8_release_summary.json'
         'scripts/prepare-v8-commit.ps1'
     )
+}
+if (@($files | Where-Object { $_ -like 'docs/*' }).Count -gt 0) {
+    throw 'Thu muc docs chi luu local, khong stage trong bo V8.'
 }
 if (@($files | Where-Object { $_ -match '(?i)\.docx$' }).Count -gt 0) {
     throw 'File Word .docx khong duoc nam trong bo commit nay.'
