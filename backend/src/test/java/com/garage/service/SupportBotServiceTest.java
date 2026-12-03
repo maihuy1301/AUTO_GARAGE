@@ -16,6 +16,29 @@ class SupportBotServiceTest {
         assertFalse(answer.handoff()); assertNull(answer.booking());
         assertTrue(answer.text().contains("chưa thể kết luận"));
     }
+    @Test void mileageQuestionGetsMaintenanceGuidanceEvenWithoutGemini() {
+        for (var question : List.of("xe mình đi được 40000km rồi thì nên làm những gì cho bền máy?",
+                "Xe chạy 40.000 km cần bảo dưỡng những gì?", "Xe đi 40 000 km nên kiểm tra gì?")) {
+            var answer = bot.answer(question);
+            assertTrue(answer.text().contains("sổ bảo dưỡng"), question);
+            assertTrue(answer.text().contains("mẫu xe"), question);
+            assertFalse(answer.handoff(), question);
+            assertNull(answer.booking(), question);
+        }
+        verifyNoInteractions(catalog);
+    }
+    @Test void rattlingNoiseGetsFollowUpEvenWhenGeminiFails() throws Exception {
+        var http = mock(java.net.http.HttpClient.class);
+        when(catalog.getAllServices(true, null)).thenReturn(List.of());
+        when(http.send(any(java.net.http.HttpRequest.class), org.mockito.ArgumentMatchers.<java.net.http.HttpResponse.BodyHandler<String>>any()))
+                .thenThrow(new java.net.http.HttpTimeoutException("test"));
+        var ai = new SupportBotService(catalog, new ObjectMapper(), true, "test-key", "test-model", http);
+        var answer = ai.answer("xe tui cứ kêu lọc cọc lí do là gì?");
+        assertTrue(answer.text().contains("khi qua gờ"));
+        assertTrue(answer.text().contains("chưa thể xác định nguyên nhân"));
+        assertFalse(answer.handoff());
+        assertNull(answer.booking());
+    }
     @Test void openConsultationAsksInsteadOfHandingOffWithOrWithoutAi() {
         var http = mock(java.net.http.HttpClient.class);
         var enabled = new SupportBotService(catalog, new ObjectMapper(), true, "test-key", "test-model", http);
@@ -68,7 +91,8 @@ class SupportBotServiceTest {
     @Test void pricesComeFromCurrentCatalog() {
         var s = new ServiceResponse(); s.setTenDichVu("Bảo dưỡng"); s.setTongGiaDuKien(new BigDecimal("123456"));
         when(catalog.getAllServices(true,null)).thenReturn(List.of(s));
-        var a = bot.answer("Bảng giá dịch vụ"); assertTrue(a.text().contains("123456")); assertFalse(a.handoff());
+        var a = bot.answer("Bảo dưỡng 40.000 km giá bao nhiêu?");
+        assertTrue(a.text().contains("123456")); assertFalse(a.handoff());
     }
     @Test void emptyCatalogDoesNotInventServices() { when(catalog.getAllServices(true,null)).thenReturn(List.of()); assertTrue(bot.answer("dịch vụ").handoff()); }
     @Test void enabledAiHandlesBookingInsteadOfCannedFaqAndReturnsDraft() throws Exception {

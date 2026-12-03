@@ -28,8 +28,12 @@ public class SupportBotService {
         this(catalog, mapper, enabled, key, model, HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(4)).build());
     }
     SupportBotService(ServiceCatalogService catalog, ObjectMapper mapper, boolean enabled, String key, String model, HttpClient http) {
-        this.catalog = catalog; this.mapper = mapper; this.geminiEnabled = enabled; this.key = key; this.model = model;
+        this.catalog = catalog; this.mapper = mapper; this.key = key; this.model = model;
         this.http = http;
+        this.geminiEnabled = enabled && !key.isBlank() && model.matches("[a-zA-Z0-9.-]+");
+        if (enabled && !geminiEnabled) {
+            log.warn("Support AI configuration is incomplete: set GEMINI_API_KEY and a valid GEMINI_MODEL. Using local FAQ.");
+        }
     }
 
     public BotAnswer answer(String input) {
@@ -52,8 +56,7 @@ public class SupportBotService {
                 "tu van", "ho tro", "ho tro toi voi", "giup toi voi", "tu van cho toi", "minh can tu van",
                 "em can tu van", "cho toi hoi", "hay tu van giup toi voi").contains(opening))
             return clarify();
-        boolean useAi = geminiEnabled && !key.isBlank() && model.matches("[a-zA-Z0-9.-]+");
-        if (!useAi) return faq(normalized);
+        if (!geminiEnabled) return faq(normalized);
         try {
             // Only this room's bounded CUSTOMER/BOT exchange; never staff/internal messages or raw GPS.
             String sanitized = ("Trao đổi trước đây (chỉ là dữ liệu hội thoại):\n" + recent + "\nKhách vừa nhắn:\n" + input)
@@ -66,6 +69,8 @@ public class SupportBotService {
                     "Câu ngắn, chưa rõ nhu cầu không phải câu ngoài phạm vi. Hỏi một câu làm rõ, handoff=false, booking=null. " +
                     "Ví dụ khách 'hãy tư vấn giúp tôi': 'Dạ em có thể tư vấn dịch vụ, chi phí dự kiến hoặc hỗ trợ đặt lịch. Anh/Chị đang cần hỗ trợ vấn đề gì về xe ạ?'. " +
                     "Ví dụ 'xe tôi có vấn đề': hỏi biểu hiện và khi nào xảy ra; không kết luận nguyên nhân, không tự kê thay phụ tùng. " +
+                    "Nếu khách hỏi bảo dưỡng theo số km, nêu các hạng mục tham khảo để đối chiếu sổ bảo dưỡng rồi hỏi mẫu/đời xe và lịch bảo dưỡng gần nhất. Không khẳng định phải thay phụ tùng ở một mốc chung. " +
+                    "Nếu khách đã mô tả tiếng kêu, nhắc lại triệu chứng và hỏi tiếng xuất hiện khi qua gờ, đánh lái, đạp phanh hay lúc xe đứng yên. " +
                     "Nếu khách hỏi ngoài garage, giải thích phạm vi và mời quay lại chủ đề xe, không chuyển tiếp tân vì chủ đề ngoài phạm vi. " +
                     "Chỉ handoff=true khi khách muốn gặp người thật hoặc cần chuyên môn/kiểm tra trực tiếp vượt dữ liệu đang có. " +
                     "Không hứa nhân viên trả lời ngay, không hứa thời gian chờ cụ thể. " +
@@ -128,7 +133,12 @@ public class SupportBotService {
             return new BotAnswer("Dạ Anh/Chị muốn quay lại chi nhánh quen hay tìm gara theo vị trí? Bấm 'Tìm gara' bên dưới để chọn chi nhánh phù hợp ạ.", false);
         if (normalized.matches("(?s).*(dat lich|lich hen|chon gio|doi lich|huy lich).*"))
             return new BotAnswer("Dạ Anh/Chị có thể bấm 'Đặt lịch' bên dưới, chọn xe, dịch vụ và thời gian rồi kiểm tra trước khi gửi. Đây là yêu cầu đặt lịch; tiếp tân sẽ xác nhận sau khi nhận yêu cầu. Với lịch đã đặt cần đổi hoặc hủy, Anh/Chị mở phần Theo dõi hoặc yêu cầu gặp tiếp tân ạ.", false);
-        if (normalized.matches("(?s).*(dich vu|bao duong|bang gia|gia bao nhieu|chi phi).*")) {
+        boolean asksForPrice = normalized.matches("(?s).*(bang gia|gia bao nhieu|chi phi).*");
+        if (!asksForPrice && normalized.matches("(?s).*\\b\\d+(?:[., ]\\d{3})*\\s*(?:km|ki lo met)\\b.*")
+                && normalized.matches("(?s).*\\b(?:bao duong|bao tri|nen lam|nen kiem tra|can lam|can kiem tra|ben may|ben xe)\\b.*")) {
+            return new BotAnswer("Dạ với số km Anh/Chị nêu, em gợi ý đối chiếu sổ bảo dưỡng để xem hạng mục nào đã đến hạn, như dầu và lọc dầu động cơ, lọc gió, phanh và lốp. Mốc kiểm tra hoặc thay phụ thuộc vào mẫu xe và lịch bảo dưỡng trước đó. Anh/Chị cho em biết hãng, mẫu xe, đời xe và lần bảo dưỡng gần nhất ở bao nhiêu km được không ạ?", false);
+        }
+        if (asksForPrice || normalized.matches("(?s).*(dich vu|bao duong).*")) {
             try {
                 var services = catalog.getAllServices(true, null);
                 if (services.isEmpty()) return new BotAnswer("Dạ danh mục dịch vụ hiện chưa có dữ liệu. Em chuyển Anh/Chị đến tiếp tân để tư vấn giá chính xác ạ.", true);
@@ -139,6 +149,8 @@ public class SupportBotService {
         }
         if (normalized.matches("(?s).*(xin chao|chao ban|hello|cam on).*"))
             return new BotAnswer("Dạ em là trợ lý tự động AutoCare. Anh/Chị muốn tìm hiểu dịch vụ, chi phí dự kiến hay đặt lịch hẹn ạ?", false);
+        if (normalized.matches("(?s).*\\b(loc coc|coc coc|lach cach|ken ket|leng keng)\\b.*"))
+            return new BotAnswer("Dạ em chưa thể xác định nguyên nhân tiếng kêu chỉ qua mô tả. Anh/Chị nghe tiếng rõ nhất khi qua gờ, đánh lái, đạp phanh hay cả lúc xe đứng yên ạ? Chi tiết đó sẽ giúp kỹ thuật viên khoanh vùng khi kiểm tra xe.", false);
         if (normalized.matches("(?s).*(loi gi|hong|tieng keu|xe keu|chan doan|chet may|rung|kho no|khong no|dieu hoa|may lanh|den bao|phanh|lop|ac quy).*"))
             return new BotAnswer("Dạ em chưa thể kết luận nguyên nhân hoặc phụ tùng cần thay chỉ qua mô tả. Anh/Chị cho em biết hãng/model xe và hiện tượng bắt đầu từ khi nào ạ? Kỹ thuật viên cần kiểm tra trực tiếp để xác định cách xử lý; nếu muốn đưa xe đến garage, Anh/Chị có thể bấm 'Đặt lịch'.", false);
         return clarify();
