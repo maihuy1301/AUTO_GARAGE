@@ -52,6 +52,7 @@ class BranchServiceTest {
     @Mock
     private TonKhoRepository tonKhoRepository;
 
+
     @InjectMocks
     private BranchService branchService;
 
@@ -87,7 +88,59 @@ class BranchServiceTest {
 
         assertThat(list).hasSize(1);
         assertThat(list.get(0).getMaChiNhanh()).isEqualTo(1);
+        assertThat(list.get(0).getLatitude()).isNull();
+        assertThat(list.get(0).getLongitude()).isNull();
         verify(chiNhanhRepository).findByTrangThaiTrue();
+    }
+
+    @Test
+    void createRejectsIncompleteOrInvalidCoordinates() {
+        var request = new CreateBranchRequest("New", "Address", null, null, true);
+        request.setLatitude(10.0);
+        assertThatThrownBy(() -> branchService.createBranch(request)).isInstanceOf(BadRequestException.class);
+        request.setLongitude(106.0);
+        request.setLatitude(Double.NaN);
+        assertThatThrownBy(() -> branchService.createBranch(request)).isInstanceOf(BadRequestException.class);
+        verify(chiNhanhRepository, never()).save(any());
+    }
+
+    @Test
+    void updatePreservesOmittedCoordinatesAndCanClearBothExplicitly() {
+        branch1.setLatitude(10.75);
+        branch1.setLongitude(106.68);
+        when(chiNhanhRepository.findById(1)).thenReturn(Optional.of(branch1));
+        when(chiNhanhRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        var request = new UpdateBranchRequest(branch1.getTenChiNhanh(), branch1.getDiaChi(), null, null, true);
+        assertThat(branchService.updateBranch(1, request).getLatitude()).isEqualTo(10.75);
+        request.setLatitude(null);
+        request.setLongitude(null);
+        assertThat(branchService.updateBranch(1, request).getLatitude()).isNull();
+        assertThat(branch1.getLongitude()).isNull();
+    }
+
+    @Test
+    void addressChangeRequiresConfirmationToKeepTheOldPoint() {
+        branch1.setLatitude(10.75);
+        branch1.setLongitude(106.68);
+        when(chiNhanhRepository.findById(1)).thenReturn(Optional.of(branch1));
+        var request = new UpdateBranchRequest(branch1.getTenChiNhanh(), "New address", null, null, true);
+        assertThatThrownBy(() -> branchService.updateBranch(1, request)).isInstanceOf(BadRequestException.class);
+        verify(chiNhanhRepository, never()).save(any());
+        when(chiNhanhRepository.save(any())).thenAnswer(invocation -> invocation.getArgument(0));
+        request.setConfirmExistingCoordinates(true);
+        assertThat(branchService.updateBranch(1, request).getLatitude()).isEqualTo(10.75);
+    }
+
+    @Test
+    void getAllBranches_IncludesConfiguredCoordinatesForEachBranch() {
+        when(chiNhanhRepository.findByTrangThaiTrue()).thenReturn(List.of(branch1));
+        branch1.setLatitude(10.75);
+        branch1.setLongitude(106.68);
+
+        BranchResponse response = branchService.getAllBranches().get(0);
+
+        assertThat(response.getLatitude()).isEqualTo(10.75);
+        assertThat(response.getLongitude()).isEqualTo(106.68);
     }
 
     @Test

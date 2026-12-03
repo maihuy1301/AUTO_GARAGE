@@ -20,6 +20,23 @@ void main() {
     service = AppointmentService(ApiClient(dio, storage));
   });
 
+  test('loadBranches reports a connection failure as a readable error', () async {
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      handler.reject(DioException(
+        requestOptions: options,
+        type: DioExceptionType.connectionError,
+      ));
+    }));
+    await expectLater(
+      service.loadBranches(),
+      throwsA(isA<AppointmentException>().having(
+        (error) => error.message,
+        'message',
+        contains('Không thể kết nối'),
+      )),
+    );
+  });
+
   test('tải xe thuộc customer, chi nhánh và dịch vụ qua API tập trung', () async {
     dio.interceptors.add(
       InterceptorsWrapper(

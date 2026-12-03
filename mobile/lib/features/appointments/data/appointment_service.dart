@@ -35,6 +35,28 @@ class AppointmentService implements AppointmentGateway {
 
   final ApiClient _apiClient;
 
+  Future<List<BranchOption>> loadBranches() async {
+    try {
+      final response = await _apiClient.dio.get<Map<String, dynamic>>(
+        '/branches',
+      );
+      return _readBranches(response.data);
+    } on AppointmentException {
+      rethrow;
+    } on DioException catch (error) {
+      throw AppointmentException(_messageFor(error));
+    } on Object {
+      throw const AppointmentException('Dữ liệu chi nhánh từ máy chủ không hợp lệ.');
+    }
+  }
+
+  List<BranchOption> _readBranches(Map<String, dynamic>? data) {
+    return _readList(
+      data,
+      'danh sách chi nhánh',
+    ).map(BranchOption.fromJson).toList(growable: false);
+  }
+
   @override
   Future<AppointmentBookingOptions> loadBookingOptions() async {
     try {
@@ -47,14 +69,11 @@ class AppointmentService implements AppointmentGateway {
           .map(VehicleOption.fromJson)
           .where((vehicle) => vehicle.isActive)
           .toList(growable: false);
-      final branches = _readList(
-        responses[1].data,
-        'danh sách chi nhánh',
-      ).map(BranchOption.fromJson).toList(growable: false);
-      final services = _readList(
-        responses[2].data,
-        'danh sách dịch vụ',
-      ).map(ServiceOption.fromJson).where((s) => s.isActive).toList(growable: false);
+      final branches = _readBranches(responses[1].data);
+      final services = _readList(responses[2].data, 'danh sách dịch vụ')
+          .map(ServiceOption.fromJson)
+          .where((s) => s.isActive)
+          .toList(growable: false);
       return AppointmentBookingOptions(
         vehicles: vehicles,
         branches: branches,

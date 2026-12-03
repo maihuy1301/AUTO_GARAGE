@@ -6,9 +6,13 @@ export interface BranchResponse {
   email?: string;
   trangThai?: boolean;
   ngayTao?: string;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export interface CreateBranchRequest {
+  latitude?: number | null;
+  longitude?: number | null;
   tenChiNhanh: string;
   diaChi: string;
   soDienThoai?: string;
@@ -17,6 +21,9 @@ export interface CreateBranchRequest {
 }
 
 export interface UpdateBranchRequest {
+  latitude?: number | null;
+  longitude?: number | null;
+  confirmExistingCoordinates?: boolean;
   tenChiNhanh: string;
   diaChi: string;
   soDienThoai?: string;

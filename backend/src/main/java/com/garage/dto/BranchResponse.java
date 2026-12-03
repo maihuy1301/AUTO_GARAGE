@@ -11,6 +11,8 @@ public class BranchResponse {
     private String email;
     private Boolean trangThai;
     private LocalDateTime ngayTao;
+    private Double latitude;
+    private Double longitude;
 
     public BranchResponse() {}
 
@@ -46,4 +48,9 @@ public class BranchResponse {
 
     public LocalDateTime getNgayTao() { return ngayTao; }
     public void setNgayTao(LocalDateTime ngayTao) { this.ngayTao = ngayTao; }
+
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
 }

@@ -32,6 +32,8 @@ class BranchOption {
     required this.id,
     required this.name,
     required this.address,
+    this.latitude,
+    this.longitude,
   });
 
   factory BranchOption.fromJson(Map<String, dynamic> json) {
@@ -39,12 +41,18 @@ class BranchOption {
       id: (json['maChiNhanh'] as num).toInt(),
       name: json['tenChiNhanh']?.toString() ?? '',
       address: json['diaChi']?.toString() ?? '',
+      latitude: (json['latitude'] as num?)?.toDouble(),
+      longitude: (json['longitude'] as num?)?.toDouble(),
     );
   }
 
   final int id;
   final String name;
   final String address;
+  final double? latitude;
+  final double? longitude;
+
+  bool get hasCoordinates => latitude != null && longitude != null;
 }
 
 class ServicePartOption {

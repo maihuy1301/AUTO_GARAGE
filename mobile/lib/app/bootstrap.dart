@@ -70,8 +70,11 @@ Future<void> bootstrap() async {
           create: (_) =>
               StompNotificationEvents(AppConfig.apiBaseUrl, sessionStorage),
         ),
-        Provider<AppointmentGateway>(
+        Provider<AppointmentService>(
           create: (_) => AppointmentService(apiClient),
+        ),
+        Provider<AppointmentGateway>(
+          create: (context) => context.read<AppointmentService>(),
         ),
         Provider<TechnicianGateway>(
           create: (_) => TechnicianService(apiClient),

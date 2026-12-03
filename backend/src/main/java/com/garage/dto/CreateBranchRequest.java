@@ -13,6 +13,8 @@ public class CreateBranchRequest {
     @NotBlank(message = "Địa chỉ không được để trống")
     @Size(max = 255, message = "Địa chỉ tối đa 255 ký tự")
     private String diaChi;
+    private Double latitude;
+    private Double longitude;
 
     @Size(max = 20, message = "Số điện thoại tối đa 20 ký tự")
     private String soDienThoai;
@@ -48,6 +50,11 @@ public class CreateBranchRequest {
     public void setDiaChi(String diaChi) {
         this.diaChi = diaChi;
     }
+
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
 
     public String getSoDienThoai() {
         return soDienThoai;

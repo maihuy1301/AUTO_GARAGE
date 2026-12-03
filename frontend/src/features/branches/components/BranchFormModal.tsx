@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   BranchResponse,
   CreateBranchRequest,
@@ -29,12 +29,23 @@ export const BranchFormModal: React.FC<BranchFormModalProps> = ({
   const [soDienThoai, setSoDienThoai] = useState<string>('');
   const [email, setEmail] = useState<string>('');
   const [trangThai, setTrangThai] = useState<boolean>(true);
+  const [latitude, setLatitude] = useState('');
+  const [longitude, setLongitude] = useState('');
+  const [confirmCoordinates, setConfirmCoordinates] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
+  const locationRequest = useRef(0);
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
   useEffect(() => {
+    setLatitude(branch?.latitude == null ? '' : String(branch.latitude));
+    setLongitude(branch?.longitude == null ? '' : String(branch.longitude));
+    setConfirmCoordinates(false);
+    setLocating(false);
+    setLocationError(null);
     if (branch) {
       setTenChiNhanh(branch.tenChiNhanh || '');
       setDiaChi(branch.diaChi || '');
@@ -50,9 +61,45 @@ export const BranchFormModal: React.FC<BranchFormModalProps> = ({
     }
     setFormErrors({});
     setServerError(null);
+    return () => { locationRequest.current += 1; };
   }, [branch, isOpen]);
 
   if (!isOpen) return null;
+
+  const hasPoint = latitude.trim() !== '' && longitude.trim() !== '' &&
+    Number.isFinite(Number(latitude)) && Number.isFinite(Number(longitude)) &&
+    Math.abs(Number(latitude)) <= 90 && Math.abs(Number(longitude)) <= 180;
+  const keepingPointAtNewAddress = branch?.latitude != null && branch.longitude != null &&
+    diaChi.trim() !== branch.diaChi?.trim() &&
+    Number(latitude) === branch.latitude && Number(longitude) === branch.longitude &&
+    latitude.trim() !== '' && longitude.trim() !== '';
+
+  const getCurrentPosition = () => {
+    if (!navigator.geolocation || !window.isSecureContext) {
+      setLocationError('Hãy mở bằng HTTPS hoặc localhost để lấy vị trí, hoặc nhập tọa độ thủ công.');
+      return;
+    }
+    const request = ++locationRequest.current;
+    setLocating(true);
+    setLocationError(null);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        if (request !== locationRequest.current) return;
+        setLatitude(String(coords.latitude));
+        setLongitude(String(coords.longitude));
+        setConfirmCoordinates(false);
+        setLocating(false);
+      },
+      (error) => {
+        if (request !== locationRequest.current) return;
+        setLocationError(error.code === 1
+          ? 'Bạn chưa cho phép lấy vị trí. Hãy cấp quyền hoặc nhập tọa độ thủ công.'
+          : 'Chưa lấy được vị trí. Hãy thử lại hoặc nhập tọa độ thủ công.');
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    );
+  };
 
   const validate = (): boolean => {
     const errors: Record<string, string> = {};
@@ -77,12 +124,19 @@ export const BranchFormModal: React.FC<BranchFormModalProps> = ({
       errors.email = 'Email không hợp lệ';
     }
 
+    if ((latitude.trim() !== '' || longitude.trim() !== '') && !hasPoint) {
+      errors.coordinates = 'Nhập đủ vĩ độ từ -90 đến 90 và kinh độ từ -180 đến 180, hoặc để trống cả hai.';
+    }
+    if (keepingPointAtNewAddress && !confirmCoordinates) {
+      errors.coordinates = 'Hãy xác nhận ghim cũ vẫn đúng, nhập vị trí mới hoặc xóa tọa độ.';
+    }
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (locating || isSubmitting) return;
     if (!validate()) return;
 
     try {
@@ -95,6 +149,9 @@ export const BranchFormModal: React.FC<BranchFormModalProps> = ({
         soDienThoai: soDienThoai.trim() || undefined,
         email: email.trim() || undefined,
         trangThai,
+        latitude: latitude.trim() === '' ? null : Number(latitude),
+        longitude: longitude.trim() === '' ? null : Number(longitude),
+        ...(isEdit ? { confirmExistingCoordinates: confirmCoordinates } : {}),
       };
 
       await onSubmit(payload, isEdit);
@@ -216,6 +273,41 @@ export const BranchFormModal: React.FC<BranchFormModalProps> = ({
               </div>
             </div>
 
+            <fieldset disabled={isSubmitting || locating} style={{ border: '1px solid var(--border-color, #c5c5d3)', borderRadius: 8, padding: 16, marginBottom: 16 }}>
+              <legend>Vị trí trên bản đồ</legend>
+              <p>Ghim tại lối xe đi vào garage để khách tìm đường chính xác.</p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12 }}>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="branch-latitude">Vĩ độ</label>
+                  <input id="branch-latitude" className="form-input" type="number" step="any" min="-90" max="90"
+                    value={latitude} onChange={(e) => { setLatitude(e.target.value); setConfirmCoordinates(false); }} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="branch-longitude">Kinh độ</label>
+                  <input id="branch-longitude" className="form-input" type="number" step="any" min="-180" max="180"
+                    value={longitude} onChange={(e) => { setLongitude(e.target.value); setConfirmCoordinates(false); }} />
+                </div>
+              </div>
+              <p>Chỉ dùng vị trí hiện tại khi bạn đang ở đúng chi nhánh.</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                <button type="button" className="btn btn-secondary" onClick={getCurrentPosition}>
+                  {locating ? 'Đang lấy vị trí…' : 'Lấy vị trí hiện tại'}
+                </button>
+                {hasPoint && <a className="btn btn-secondary" target="_blank" rel="noopener noreferrer"
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(latitude + ',' + longitude)}`}>
+                  Xem ghim Google Maps
+                </a>}
+                <button type="button" className="btn btn-ghost" onClick={() => {
+                  setLatitude(''); setLongitude(''); setConfirmCoordinates(false);
+                }}>Xóa tọa độ</button>
+              </div>
+              {keepingPointAtNewAddress && <label style={{ display: 'block', marginTop: 12 }}>
+                <input type="checkbox" checked={confirmCoordinates} onChange={(e) => setConfirmCoordinates(e.target.checked)} />
+                {' '}Tôi đã kiểm tra ghim cũ vẫn đúng với địa chỉ mới
+              </label>}
+              {locationError && <p role="alert" className="form-error">{locationError}</p>}
+              {formErrors.coordinates && <p role="alert" className="form-error">{formErrors.coordinates}</p>}
+            </fieldset>
             <div className="form-group">
               <label className="form-label" style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
                 <input
@@ -234,7 +326,7 @@ export const BranchFormModal: React.FC<BranchFormModalProps> = ({
             <button type="button" className="btn btn-ghost" onClick={onClose} disabled={isSubmitting}>
               Hủy
             </button>
-            <Button variant="primary" type="submit" isLoading={isSubmitting}>
+            <Button variant="primary" type="submit" isLoading={isSubmitting} disabled={locating}>
               <span className="material-symbols-outlined" style={{ fontSize: '18px' }}>
                 {isEdit ? 'save' : 'add'}
               </span>

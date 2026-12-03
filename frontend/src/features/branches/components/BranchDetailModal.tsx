@@ -69,6 +69,15 @@ export const BranchDetailModal: React.FC<BranchDetailModalProps> = ({
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
               <div className="detail-item">
+                <span className="detail-label" style={{ display: 'block' }}>Vị trí trên bản đồ</span>
+                {branch.latitude != null && branch.longitude != null ? (
+                  <a target="_blank" rel="noopener noreferrer"
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(branch.latitude + ',' + branch.longitude)}`}>
+                    {branch.latitude}, {branch.longitude}
+                  </a>
+                ) : <span>Chưa có tọa độ</span>}
+              </div>
+              <div className="detail-item">
                 <span className="detail-label" style={{ display: 'block', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '4px' }}>
                   Địa chỉ
                 </span>

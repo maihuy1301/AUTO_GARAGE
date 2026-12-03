@@ -13,6 +13,7 @@ import '../features/customer/presentation/profile_page.dart';
 import '../features/customer/presentation/customer_shell.dart';
 import '../features/notifications/presentation/notifications_page.dart';
 import '../features/public/presentation/home_page.dart';
+import '../features/public/presentation/nearby_garages_page.dart';
 import '../features/public/presentation/splash_page.dart';
 import '../features/technician/presentation/technician_home_page.dart';
 import '../features/technician/presentation/technician_repair_detail_page.dart';
@@ -57,10 +58,17 @@ class AppRouter {
             routes: [
               GoRoute(path: '/', builder: (context, state) => const HomePage()),
               GoRoute(
+                path: '/nearby-garages',
+                builder: (context, state) => const NearbyGaragesPage(),
+              ),
+              GoRoute(
                 path: '/appointments',
                 builder: (context, state) => AppointmentBookingPage(
                   initialVehicleId: int.tryParse(
                     state.uri.queryParameters['vehicleId'] ?? '',
+                  ),
+                  initialBranchId: int.tryParse(
+                    state.uri.queryParameters['branchId'] ?? '',
                   ),
                 ),
               ),
@@ -209,6 +217,7 @@ class AppRouter {
   final GoRouter router;
 
   static const _protectedCustomerPaths = {
+    '/nearby-garages',
     '/support-chat',
     '/appointments',
     '/tracking',

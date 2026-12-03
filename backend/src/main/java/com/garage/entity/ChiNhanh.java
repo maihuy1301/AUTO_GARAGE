@@ -18,6 +18,12 @@ public class ChiNhanh {
     @Column(name = "DiaChi", nullable = false, length = 255)
     private String diaChi;
 
+    @Column(name = "ViDo")
+    private Double latitude;
+
+    @Column(name = "KinhDo")
+    private Double longitude;
+
     @Column(name = "SoDienThoai", length = 20)
     private String soDienThoai;
 
@@ -55,6 +61,11 @@ public class ChiNhanh {
     public void setDiaChi(String diaChi) {
         this.diaChi = diaChi;
     }
+
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
 
     public String getSoDienThoai() {
         return soDienThoai;

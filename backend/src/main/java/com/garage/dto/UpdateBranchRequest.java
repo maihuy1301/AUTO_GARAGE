@@ -13,6 +13,10 @@ public class UpdateBranchRequest {
     @NotBlank(message = "Địa chỉ không được để trống")
     @Size(max = 255, message = "Địa chỉ tối đa 255 ký tự")
     private String diaChi;
+    private Double latitude;
+    private Double longitude;
+    private boolean coordinatesProvided;
+    private boolean confirmExistingCoordinates;
 
     @Size(max = 20, message = "Số điện thoại tối đa 20 ký tự")
     private String soDienThoai;
@@ -47,6 +51,22 @@ public class UpdateBranchRequest {
 
     public void setDiaChi(String diaChi) {
         this.diaChi = diaChi;
+    }
+
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+        coordinatesProvided = true;
+    }
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
+        coordinatesProvided = true;
+    }
+    public boolean hasCoordinatesUpdate() { return coordinatesProvided; }
+    public boolean isConfirmExistingCoordinates() { return confirmExistingCoordinates; }
+    public void setConfirmExistingCoordinates(boolean confirmExistingCoordinates) {
+        this.confirmExistingCoordinates = confirmExistingCoordinates;
     }
 
     public String getSoDienThoai() {

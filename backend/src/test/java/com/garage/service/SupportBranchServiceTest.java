@@ -18,7 +18,17 @@ class SupportBranchServiceTest {
     KhachHangRepository customers = mock(KhachHangRepository.class);
     NguoiDungRepository users = mock(NguoiDungRepository.class);
     ChiNhanh a = branch(1), b = branch(2);
-    SupportBranchService service(String coords) { return new SupportBranchService(branches, appointments, customers, users, true, coords); }
+    SupportBranchService service(String coords) {
+        a.setLatitude(null); a.setLongitude(null); b.setLatitude(null); b.setLongitude(null);
+        for (String entry : coords.split(";")) {
+            if (entry.isBlank()) continue;
+            var parts = entry.split(":");
+            var branch = "1".equals(parts[0]) ? a : b;
+            branch.setLatitude(Double.parseDouble(parts[1]));
+            branch.setLongitude(Double.parseDouble(parts[2]));
+        }
+        return new SupportBranchService(branches, appointments, customers, users, true);
+    }
     @BeforeEach void setup() {
         var user = new NguoiDung(); user.setMaNguoiDung(7); user.setTrangThai(true);
         var customer = new KhachHang(); customer.setMaKhachHang(10);
@@ -60,6 +70,6 @@ class SupportBranchServiceTest {
         verifyNoInteractions(appointments);
     }
     @Test void disabledFeatureDeniesSuggestions() {
-        assertThrows(BadRequestException.class,()->new SupportBranchService(branches,appointments,customers,users,false,"").recommend(null,null));
+        assertThrows(BadRequestException.class,()->new SupportBranchService(branches,appointments,customers,users,false).recommend(null,null));
     }
 }

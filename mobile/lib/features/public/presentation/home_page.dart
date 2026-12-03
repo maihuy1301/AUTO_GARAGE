@@ -277,9 +277,9 @@ class _QuickActions extends StatelessWidget {
     ('Theo dõi', Icons.build_outlined, '/tracking', AppColors.tertiary),
     ('Hóa đơn', Icons.receipt_long_outlined, '/invoices', AppColors.primary),
     (
-      'Thông báo',
-      Icons.notifications_none_rounded,
-      '/notifications',
+      'Tìm gara gần tôi',
+      Icons.location_on_outlined,
+      '/nearby-garages',
       AppColors.tertiary,
     ),
     (

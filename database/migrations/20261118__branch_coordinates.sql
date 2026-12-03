@@ -1,0 +1,18 @@
+USE GarageManagementSystem;
+GO
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+
+IF COL_LENGTH('dbo.ChiNhanh', 'ViDo') IS NULL
+    ALTER TABLE dbo.ChiNhanh ADD ViDo FLOAT NULL;
+IF COL_LENGTH('dbo.ChiNhanh', 'KinhDo') IS NULL
+    ALTER TABLE dbo.ChiNhanh ADD KinhDo FLOAT NULL;
+
+IF OBJECT_ID('dbo.CK_ChiNhanh_ToaDo', 'C') IS NULL
+    EXEC(N'ALTER TABLE dbo.ChiNhanh ADD CONSTRAINT CK_ChiNhanh_ToaDo CHECK (
+        (ViDo IS NULL AND KinhDo IS NULL) OR
+        (ViDo IS NOT NULL AND KinhDo IS NOT NULL AND ViDo BETWEEN -90 AND 90 AND KinhDo BETWEEN -180 AND 180)
+    )');
+
+COMMIT TRANSACTION;
+GO

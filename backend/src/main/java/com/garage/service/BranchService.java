@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -78,6 +79,7 @@ public class BranchService {
         ChiNhanh branch = new ChiNhanh();
         branch.setTenChiNhanh(request.getTenChiNhanh());
         branch.setDiaChi(request.getDiaChi());
+        setCoordinates(branch, request.getLatitude(), request.getLongitude());
         branch.setSoDienThoai(request.getSoDienThoai());
         branch.setEmail(request.getEmail());
         branch.setTrangThai(request.getTrangThai() != null ? request.getTrangThai() : true);
@@ -93,6 +95,17 @@ public class BranchService {
 
         if (chiNhanhRepository.existsByTenChiNhanhAndMaChiNhanhNot(request.getTenChiNhanh(), id)) {
             throw new DuplicateResourceException("Tên chi nhánh '" + request.getTenChiNhanh() + "' đã được sử dụng bởi chi nhánh khác");
+        }
+
+        boolean addressChanged = !Objects.equals(branch.getDiaChi().trim(), request.getDiaChi().trim());
+        if (addressChanged && branch.getLatitude() != null && !request.isConfirmExistingCoordinates()
+                && (!request.hasCoordinatesUpdate()
+                || (Objects.equals(branch.getLatitude(), request.getLatitude())
+                && Objects.equals(branch.getLongitude(), request.getLongitude())))) {
+            throw new BadRequestException("Địa chỉ đã thay đổi. Hãy xác nhận vị trí cũ, nhập vị trí mới hoặc xóa tọa độ.");
+        }
+        if (request.hasCoordinatesUpdate()) {
+            setCoordinates(branch, request.getLatitude(), request.getLongitude());
         }
 
         branch.setTenChiNhanh(request.getTenChiNhanh());
@@ -143,7 +156,7 @@ public class BranchService {
     }
 
     private BranchResponse mapToResponse(ChiNhanh b) {
-        return new BranchResponse(
+        BranchResponse response = new BranchResponse(
                 b.getMaChiNhanh(),
                 b.getTenChiNhanh(),
                 b.getDiaChi(),
@@ -152,5 +165,17 @@ public class BranchService {
                 b.getTrangThai(),
                 b.getNgayTao()
         );
+        response.setLatitude(b.getLatitude());
+        response.setLongitude(b.getLongitude());
+        return response;
+    }
+
+    private void setCoordinates(ChiNhanh branch, Double latitude, Double longitude) {
+        if ((latitude == null) != (longitude == null)
+                || (latitude != null && !BranchCoordinates.valid(latitude, longitude))) {
+            throw new BadRequestException("Nhập đủ vĩ độ từ -90 đến 90 và kinh độ từ -180 đến 180, hoặc để trống cả hai.");
+        }
+        branch.setLatitude(latitude);
+        branch.setLongitude(longitude);
     }
 }

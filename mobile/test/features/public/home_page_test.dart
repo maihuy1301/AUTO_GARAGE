@@ -73,7 +73,7 @@ void main() {
       '/vehicles',
       '/tracking',
       '/invoices',
-      '/notifications',
+      '/nearby-garages',
       '/account',
     ]) {
       app.router.go('/');
