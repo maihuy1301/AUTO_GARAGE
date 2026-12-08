@@ -11,17 +11,22 @@ void main() {
 
   test('lỗi kết nối không hiển thị URL hoặc chỉ dẫn kỹ thuật', () async {
     FlutterSecureStorage.setMockInitialValues({});
-    final dio = Dio();
+    const apiBaseUrl = 'http://127.0.0.1:8080/api';
+    final dio = Dio(BaseOptions(baseUrl: apiBaseUrl));
+    addTearDown(dio.close);
+    final requestHosts = <String>[];
     const sessionStorage = SecureSessionStorage(FlutterSecureStorage());
     final apiClient = ApiClient(dio, sessionStorage);
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
+          requestHosts.add(options.uri.host);
           handler.reject(
             DioException(
               requestOptions: options,
               type: DioExceptionType.connectionError,
             ),
+            true,
           );
         },
       ),
@@ -53,5 +58,7 @@ void main() {
             ),
       ),
     );
+    expect(requestHosts, ['127.0.0.1']);
+    expect(dio.options.baseUrl, apiBaseUrl);
   });
 }

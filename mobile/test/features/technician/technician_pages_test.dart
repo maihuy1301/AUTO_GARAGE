@@ -6,6 +6,7 @@ import 'package:garage_mobile/core/api/api_client.dart';
 import 'package:garage_mobile/core/auth/auth_controller.dart';
 import 'package:garage_mobile/core/auth/auth_repository.dart';
 import 'package:garage_mobile/core/storage/secure_session_storage.dart';
+import 'package:garage_mobile/features/repair_progress_photos/data/repair_progress_photo_service.dart';
 import 'package:garage_mobile/features/technician/data/technician_service.dart';
 import 'package:garage_mobile/features/technician/domain/technician_models.dart';
 import 'package:garage_mobile/features/technician/presentation/technician_home_page.dart';
@@ -122,6 +123,64 @@ void main() {
     expect(find.text('Cập nhật tiến độ'), findsNothing);
   });
 
+  testWidgets(
+    'nút chụp ảnh khả dụng sau khi chuyển sang Đang sửa',
+    (tester) async {
+      FlutterSecureStorage.setMockInitialValues({});
+      const storage = SecureSessionStorage(FlutterSecureStorage());
+      final dio = Dio();
+      addTearDown(dio.close);
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (request, handler) => handler.resolve(
+            Response(
+              requestOptions: request,
+              data: {'success': true, 'data': []},
+            ),
+          ),
+        ),
+      );
+      final gateway = _FakeTechnicianGateway(initialStatus: 'DA_PHAN_CONG');
+      await tester.pumpWidget(
+        Provider.value(
+          value: RepairProgressPhotoService(ApiClient(dio, storage)),
+          child: MaterialApp(
+            home: TechnicianRepairDetailPage(
+              repairOrderId: 11,
+              gateway: gateway,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final captureButton = find.ancestor(
+        of: find.text('Chụp ảnh tiến độ'),
+        matching: find.byWidgetPredicate((widget) => widget is FilledButton),
+      );
+      final hint = find.textContaining(
+        'Cập nhật tiến độ → Đang sửa → Lưu tiến độ',
+      );
+      await tester.scrollUntilVisible(captureButton, 160);
+      expect(tester.widget<FilledButton>(captureButton).onPressed, isNull);
+      expect(hint, findsNothing);
+
+      await tester.tap(find.text('Cập nhật tiến độ'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Đang sửa').last);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Lưu tiến độ'));
+      await tester.tap(find.text('Lưu tiến độ'));
+      await tester.pumpAndSettle();
+
+      expect(gateway.savedProgress?.status, 'DANG_SUA');
+      expect(tester.widget<FilledButton>(captureButton).onPressed, isNotNull);
+      expect(hint, findsNothing);
+    },
+  );
+
   testWidgets('hiển thị phân nhóm hạng mục ban đầu và hạng mục phát sinh (Gợi ý 1)', (tester) async {
     final gateway = _FakeTechnicianGateway(hasChildItems: true);
     await tester.pumpWidget(
@@ -146,23 +205,28 @@ AuthController _authController() {
 }
 
 class _FakeTechnicianGateway implements TechnicianGateway {
-  _FakeTechnicianGateway({this.completedDetail = false, this.hasChildItems = false});
+  _FakeTechnicianGateway({
+    this.completedDetail = false,
+    this.hasChildItems = false,
+    this.initialStatus = 'DANG_SUA',
+  });
 
   final bool completedDetail;
   final bool hasChildItems;
+  final String initialStatus;
   TechnicianRepairProgress? savedProgress;
 
-  List<TechnicianRepairOrder> get orders => const [
+  List<TechnicianRepairOrder> get orders => [
     TechnicianRepairOrder(
       id: 11,
-      status: 'DANG_SUA',
+      status: savedProgress?.status ?? initialStatus,
       licensePlate: '51A-11111',
       brand: 'Toyota',
       model: 'Camry',
       customerName: 'Nguyễn Văn A',
       branchName: 'Garage Trung tâm',
     ),
-    TechnicianRepairOrder(
+    const TechnicianRepairOrder(
       id: 12,
       status: 'HOAN_TAT',
       licensePlate: '51A-22222',

@@ -29,7 +29,7 @@ public class HinhAnhSuaChua {
     @Column(name = "MoTa", length = 500)
     private String moTa;
 
-    @Column(name = "ThoiGianChup", insertable = false, updatable = false)
+    @Column(name = "ThoiGianChup", updatable = false)
     private LocalDateTime thoiGianChup;
 
     public HinhAnhSuaChua() {}

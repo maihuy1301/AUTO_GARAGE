@@ -3,6 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../repair_progress_photos/data/repair_progress_photo_service.dart';
+import '../../repair_progress_photos/presentation/capture_repair_photo_sheet.dart';
+import '../../repair_progress_photos/presentation/repair_photo_gallery.dart';
 import '../data/technician_service.dart';
 import '../domain/technician_models.dart';
 import 'technician_home_page.dart';
@@ -173,6 +176,7 @@ class _TechnicianRepairDetailPageState
     TechnicianRepairDetail detail,
   ) {
     final order = detail.order;
+    final photos = context.read<RepairProgressPhotoService?>();
     final status = technicianStatusPresentation(order.status);
     final completedItems = detail.items
         .where((item) => item.status == 'HOAN_TAT')
@@ -263,6 +267,31 @@ class _TechnicianRepairDetailPageState
         ],
       ),
       const SizedBox(height: 16),
+      if (photos != null) ...[
+        RepairPhotoGallery(
+          key: ValueKey(order.id),
+          service: photos,
+          loadPhotos: () => photos.forOrder(order.id),
+          staffView: true,
+          showCaptureButton: !order.isLocked,
+          onCapture: order.status == 'DANG_SUA' && !_isSubmitting
+              ? () async =>
+                    await showModalBottomSheet<bool>(
+                      context: context,
+                      isScrollControlled: true,
+                      isDismissible: false,
+                      enableDrag: false,
+                      builder: (context) => CaptureRepairPhotoSheet(
+                        service: photos,
+                        orderId: order.id,
+                        plate: order.licensePlate,
+                      ),
+                    ) ??
+                    false
+              : null,
+        ),
+        const SizedBox(height: 16),
+      ],
       _SectionCard(
         title: 'Hạng mục dịch vụ',
         trailing: Text('$completedItems/${detail.items.length} hoàn tất'),

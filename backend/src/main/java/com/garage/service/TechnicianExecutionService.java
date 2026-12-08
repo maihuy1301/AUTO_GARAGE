@@ -270,7 +270,7 @@ public class TechnicianExecutionService {
 
     // --- Private Helpers ---
 
-    private NhanVien getCurrentTechnician() {
+    NhanVien getCurrentTechnician() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getName())) {
             throw new AccessDeniedException("Unauthorized: Bạn chưa đăng nhập");
@@ -307,7 +307,11 @@ public class TechnicianExecutionService {
     private PhieuSuaChua validateTechnicianAssignment(NhanVien tech, Integer repairOrderId) {
         PhieuSuaChua order = phieuSuaChuaRepository.findById(repairOrderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu sửa chữa với ID: " + repairOrderId));
+        requireAssignment(tech, order);
+        return order;
+    }
 
+    void requireAssignment(NhanVien tech, PhieuSuaChua order) {
         // Kiểm tra chi nhánh
         Integer techBranchId = (tech.getChiNhanh() != null) ? tech.getChiNhanh().getMaChiNhanh() : null;
         Integer orderBranchId = (order.getChiNhanh() != null) ? order.getChiNhanh().getMaChiNhanh() : null;
@@ -318,7 +322,7 @@ public class TechnicianExecutionService {
 
         // Kiểm tra phân công (Technician được truy cập nếu phân công đã được DA_DUYET cho chính phiếu này hoặc phiếu gốc)
         boolean isAssigned = phanCongRepository.existsByPhieuSuaChuaMaPhieuSuaChuaAndNhanVienDuocPhanCongMaNhanVienAndTrangThai(
-                repairOrderId, tech.getMaNhanVien(), "DA_DUYET"
+                order.getMaPhieuSuaChua(), tech.getMaNhanVien(), "DA_DUYET"
         );
 
         if (!isAssigned && order.getPhieuCha() != null) {
@@ -332,7 +336,6 @@ public class TechnicianExecutionService {
             throw new AccessDeniedException("Forbidden: Bạn không được phân công hoặc phân công chưa được duyệt cho phiếu sửa chữa này");
         }
 
-        return order;
     }
 
     private PhieuSuaChua findRootRepairOrder(PhieuSuaChua order) {

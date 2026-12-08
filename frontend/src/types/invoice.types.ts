@@ -85,6 +85,7 @@ export interface CreatePaymentRequest {
 }
 
 export interface PaymentResponse {
+  daBanGiao?: boolean | null;
   maThanhToan: number;
   maHoaDon: number;
   soTien: number;

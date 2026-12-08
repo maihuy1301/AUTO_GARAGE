@@ -18,6 +18,7 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class SePayServiceTest {
+    @Mock VehicleHandoverService handovers;
     @Mock InvoiceService invoices;
     @Mock HoaDonRepository invoiceRepo;
     @Mock ThanhToanRepository payments;
@@ -34,7 +35,7 @@ class SePayServiceTest {
         config.setWebhookKey("test-only-key-with-at-least-32-characters");
         config.setBankCode("TEST"); config.setBankName("TestBank");
         config.setAccountNumber("000000"); config.setAccountName("TEST ONLY");
-        service = new SePayService(config, invoices, invoiceRepo, payments, sessions, events, entityManager);
+        service = new SePayService(config, invoices, invoiceRepo, payments, sessions, events, entityManager, handovers);
         invoice = new HoaDon(); invoice.setMaHoaDon(1); invoice.setThanhTien(new BigDecimal("1190000"));
         invoice.setTrangThai("CHUA_THANH_TOAN");
         session = new PhienThanhToan(); session.setId("test-session"); session.setInvoice(invoice);
@@ -59,6 +60,7 @@ class SePayServiceTest {
         assertThat(invoice.getTrangThai()).isEqualTo("DA_THANH_TOAN");
         assertThat(session.getStatus()).isEqualTo("SUCCEEDED");
         verify(payments, times(1)).save(any());
+        verify(handovers).afterFullPayment(invoice, true);
         verify(events, times(1)).saveAndFlush(argThat(e -> "APPLIED".equals(e.getOutcome())));
     }
     @Test void wrongAmountIsDurableReviewNotPaid() {
@@ -66,6 +68,7 @@ class SePayServiceTest {
         assertThat(session.getStatus()).isEqualTo("REQUIRES_REVIEW");
         assertThat(invoice.getTrangThai()).isEqualTo("CHUA_THANH_TOAN");
         verify(payments, never()).save(any());
+        verifyNoInteractions(handovers);
         verify(events).saveAndFlush(argThat(e -> "AMOUNT_MISMATCH".equals(e.getOutcome())));
     }
     @Test void latePaymentDoesNotDisappearOrMarkPaid() {

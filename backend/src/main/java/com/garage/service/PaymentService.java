@@ -30,10 +30,14 @@ public class PaymentService {
     private final NguoiDungRepository nguoiDungRepository;
     private final BranchAuthorizationService branchAuthorizationService;
 
+    private final VehicleHandoverService handovers;
+
     public PaymentService(ThanhToanRepository thanhToanRepository,
                           HoaDonRepository hoaDonRepository,
                           NguoiDungRepository nguoiDungRepository,
-                          BranchAuthorizationService branchAuthorizationService) {
+                          BranchAuthorizationService branchAuthorizationService,
+                          VehicleHandoverService handovers) {
+        this.handovers = handovers;
         this.thanhToanRepository = thanhToanRepository;
         this.hoaDonRepository = hoaDonRepository;
         this.nguoiDungRepository = nguoiDungRepository;
@@ -104,12 +108,14 @@ public class PaymentService {
 
         // Kiểm tra nếu tổng thanh toán đã đủ
         BigDecimal newTotalPaid = paidSoFar.add(request.getSoTien());
+        boolean handedOver = false;
         if (newTotalPaid.compareTo(invoice.getThanhTien()) >= 0) {
             invoice.setTrangThai("DA_THANH_TOAN");
             hoaDonRepository.save(invoice);
+            handedOver = handovers.afterFullPayment(invoice, false);
         }
 
-        return new PaymentResponse(
+        var response = new PaymentResponse(
                 savedPayment.getMaThanhToan(),
                 invoice.getMaHoaDon(),
                 savedPayment.getSoTien(),
@@ -118,6 +124,8 @@ public class PaymentService {
                 savedPayment.getThoiGianThanhToan(),
                 savedPayment.getTrangThai()
         );
+        response.setDaBanGiao(handedOver);
+        return response;
     }
 
     /**

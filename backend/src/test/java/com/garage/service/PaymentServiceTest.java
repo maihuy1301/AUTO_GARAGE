@@ -46,6 +46,9 @@ class PaymentServiceTest {
     @Mock
     private BranchAuthorizationService branchAuthorizationService;
 
+    @Mock
+    private VehicleHandoverService handovers;
+
     @InjectMocks
     private PaymentService paymentService;
 
@@ -81,6 +84,7 @@ class PaymentServiceTest {
         when(thanhToanRepository.findByHoaDonMaHoaDon(701)).thenReturn(List.of());
 
         ThanhToan savedPayment = new ThanhToan();
+        when(handovers.afterFullPayment(invoice1, false)).thenReturn(true);
         savedPayment.setMaThanhToan(901);
         savedPayment.setHoaDon(invoice1);
         savedPayment.setSoTien(new BigDecimal("1000000.00"));
@@ -94,6 +98,7 @@ class PaymentServiceTest {
         assertThat(res).isNotNull();
         assertThat(res.getSoTien()).isEqualByComparingTo("1000000.00");
         assertThat(invoice1.getTrangThai()).isEqualTo("DA_THANH_TOAN");
+        assertThat(res.getDaBanGiao()).isTrue();
         verify(hoaDonRepository).save(invoice1);
     }
 
@@ -115,6 +120,7 @@ class PaymentServiceTest {
         PaymentResponse res = paymentService.createPayment(701, req);
 
         assertThat(res).isNotNull();
+        verifyNoInteractions(handovers);
         assertThat(invoice1.getTrangThai()).isEqualTo("CHUA_THANH_TOAN");
         verify(hoaDonRepository, never()).save(invoice1);
     }

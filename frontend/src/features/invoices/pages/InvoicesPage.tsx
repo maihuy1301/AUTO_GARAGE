@@ -57,11 +57,13 @@ export const InvoicesPage: React.FC = () => {
     setIsCashPaymentOpen(true);
   };
 
-  const handleCashPaymentSuccess = () => {
+  const handleCashPaymentSuccess = (handedOver: boolean) => {
     const invId = cashPaymentInvoice?.maHoaDon;
     setIsCashPaymentOpen(false);
     setCashPaymentInvoice(null);
-    setSuccessToast(`Đã xác nhận thanh toán tiền mặt thành công cho Hóa đơn #${invId}!`);
+    setSuccessToast(handedOver
+      ? `Đã thu đủ tiền mặt cho hóa đơn #${invId} và bàn giao xe.`
+      : `Đã ghi nhận thanh toán tiền mặt cho hóa đơn #${invId}.`);
     loadInvoices();
 
     // Tự tắt toast sau 4 giây

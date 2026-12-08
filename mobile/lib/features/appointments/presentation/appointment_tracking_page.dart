@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../repair_progress_photos/data/repair_progress_photo_service.dart';
+import '../../repair_progress_photos/presentation/direct_repair_photo_section.dart';
 import '../data/appointment_service.dart';
 import '../domain/appointment_models.dart';
 
@@ -76,6 +78,7 @@ class _AppointmentTrackingPageState extends State<AppointmentTrackingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final photos = context.read<RepairProgressPhotoService?>();
     final activeCount = _appointments
         .where((appointment) => !appointment.isCancelled)
         .length;
@@ -157,6 +160,8 @@ class _AppointmentTrackingPageState extends State<AppointmentTrackingPage> {
                 const SizedBox(height: 12),
               ],
             ],
+            if (!_isLoading && photos != null)
+              DirectRepairPhotoSection(service: photos),
           ],
         ),
       ),

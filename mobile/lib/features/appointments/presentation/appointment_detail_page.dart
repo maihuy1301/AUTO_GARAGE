@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
+import '../../repair_progress_photos/data/repair_progress_photo_service.dart';
+import '../../repair_progress_photos/presentation/repair_photo_gallery.dart';
 import 'preliminary_estimate_card.dart';
 import '../data/appointment_service.dart';
 import '../domain/appointment_models.dart';
@@ -143,6 +145,7 @@ class _AppointmentDetailPageState extends State<AppointmentDetailPage> {
     AppointmentBookingResult appointment,
   ) {
     final status = _statusPresentation(appointment.status);
+    final photos = context.read<RepairProgressPhotoService?>();
     return [
       Container(
         padding: const EdgeInsets.all(22),
@@ -231,6 +234,16 @@ class _AppointmentDetailPageState extends State<AppointmentDetailPage> {
         ),
       ),
       const SizedBox(height: 16),
+      if (photos != null &&
+          !appointment.isCancelled &&
+          appointment.progressStep >= 2) ...[
+        RepairPhotoGallery(
+          key: ValueKey(appointment.id),
+          service: photos,
+          loadPhotos: () => photos.forAppointment(appointment.id),
+        ),
+        const SizedBox(height: 16),
+      ],
       Card(
         child: Padding(
           padding: const EdgeInsets.all(20),

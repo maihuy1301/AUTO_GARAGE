@@ -12,6 +12,10 @@ public class PaymentResponse {
     private String maGiaoDich;
     private LocalDateTime thoiGianThanhToan;
     private String trangThai;
+    private Boolean daBanGiao;
+
+    public Boolean getDaBanGiao() { return daBanGiao; }
+    public void setDaBanGiao(Boolean daBanGiao) { this.daBanGiao = daBanGiao; }
 
     public PaymentResponse() {}
 

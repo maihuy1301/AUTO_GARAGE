@@ -15,6 +15,7 @@ import '../features/notifications/data/fcm_client.dart';
 import '../features/notifications/data/push_registration.dart';
 import '../features/technician/data/technician_service.dart';
 import '../features/repair_chat/data/repair_chat_service.dart';
+import '../features/repair_progress_photos/data/repair_progress_photo_service.dart';
 import '../features/vehicles/data/vehicle_service.dart';
 import '../features/invoices/data/invoice_service.dart';
 import '../features/invoices/data/payment_service.dart';
@@ -25,12 +26,13 @@ import '../features/support_chat/data/support_chat_service.dart';
 import '../features/support_chat/presentation/support_chat_controller.dart';
 
 Future<void> bootstrap() async {
+  final apiBaseUrl = AppConfig.apiBaseUrl;
   const secureStorage = FlutterSecureStorage();
   final sessionStorage = SecureSessionStorage(secureStorage);
   final apiClient = ApiClient(
     Dio(
       BaseOptions(
-        baseUrl: AppConfig.apiBaseUrl,
+        baseUrl: apiBaseUrl,
         connectTimeout: const Duration(seconds: 12),
         receiveTimeout: const Duration(seconds: 12),
         headers: const {'Accept': 'application/json'},
@@ -54,7 +56,7 @@ Future<void> bootstrap() async {
         ChangeNotifierProxyProvider<AuthController, SupportChatController>(
           create: (_) => SupportChatController(
             SupportChatService(apiClient),
-            StompSupportEvents(AppConfig.apiBaseUrl),
+            StompSupportEvents(apiBaseUrl),
           ),
           update: (_, auth, chat) => chat!
             ..bind(
@@ -67,8 +69,7 @@ Future<void> bootstrap() async {
           create: (_) => NotificationService(apiClient),
         ),
         Provider<NotificationEvents>(
-          create: (_) =>
-              StompNotificationEvents(AppConfig.apiBaseUrl, sessionStorage),
+          create: (_) => StompNotificationEvents(apiBaseUrl, sessionStorage),
         ),
         Provider<AppointmentService>(
           create: (_) => AppointmentService(apiClient),
@@ -81,6 +82,9 @@ Future<void> bootstrap() async {
         ),
         Provider<RepairChatGateway>(
           create: (_) => RepairChatService(apiClient),
+        ),
+        Provider<RepairProgressPhotoService>(
+          create: (_) => RepairProgressPhotoService(apiClient),
         ),
         Provider<VehicleGateway>(create: (_) => VehicleService(apiClient)),
         Provider<RepairHistoryGateway>(

@@ -13,6 +13,7 @@ export const API_ENDPOINTS = {
   APPOINTMENTS: '/appointments',
   RECEPTIONS: '/reception',
   REPAIR_ORDERS: '/repair-orders',
+  REPAIR_PROGRESS_PHOTOS: '/repair-progress-photos',
   TECHNICIAN_REPAIR_ORDERS: '/technician/repair-orders',
   SERVICES: '/services',
   PARTS: '/parts',

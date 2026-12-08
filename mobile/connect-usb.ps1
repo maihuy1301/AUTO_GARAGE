@@ -1,9 +1,25 @@
 param(
     [string]$DeviceId,
-    [ValidateRange(1, 65535)][int]$Port = 8080
+    [ValidateRange(1, 65535)][int]$Port = 8080,
+    [switch]$Watch
 )
 
 $ErrorActionPreference = 'Stop'
+
+function Test-UsbForwarding {
+    $ErrorActionPreference = 'Continue'
+    $mappings = & $adbExe -s $DeviceId reverse --list 2>$null
+    return ($LASTEXITCODE -eq 0 -and [bool]($mappings -match "\btcp:$Port\s+tcp:$Port\s*$"))
+}
+
+function Set-UsbForwarding {
+    $ErrorActionPreference = 'Continue'
+    & $adbExe -s $DeviceId reverse "tcp:$Port" "tcp:$Port" 2>$null | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Khong tao duoc duong ket noi USB.' }
+    if (-not (Test-UsbForwarding)) {
+        throw 'ADB chua xac nhan chuyen tiep cong. Thu cam lai cap USB.'
+    }
+}
 
 try {
     $adbCommand = Get-Command adb -ErrorAction SilentlyContinue
@@ -27,6 +43,8 @@ try {
         $phones = @($ready | Where-Object { $_ -notlike 'emulator-*' })
         if ($phones.Count -eq 1) {
             $DeviceId = $phones[0]
+        } elseif ($Watch) {
+            throw 'Hay cam mot dien thoai da bat USB debugging hoac chi dinh -DeviceId.'
         } elseif ($ready.Count -ge 1) {
             $DeviceId = $ready[0]
         } else {
@@ -45,14 +63,31 @@ try {
         throw "Backend chua san sang tai cong $Port. Khoi dong backend va kiem tra database, sau do chay lai."
     }
 
-    & $adbExe -s $DeviceId reverse "tcp:$Port" "tcp:$Port" | Out-Null
-    if ($LASTEXITCODE -ne 0) { throw 'Khong tao duoc duong ket noi USB.' }
-    $mappings = & $adbExe -s $DeviceId reverse --list
-    if ($LASTEXITCODE -ne 0 -or ($mappings -join "`n") -notmatch "\btcp:$Port\s+tcp:$Port\b") {
-        throw 'ADB chua xac nhan chuyen tiep cong. Thu cam lai cap USB.'
-    }
+    Set-UsbForwarding
     Write-Host "OK: backend san sang, USB da chuyen tiep cong $Port."
     Write-Host 'Quay lai app va bam Thu lai. Neu doi API_BASE_URL, hay dung va chay lai app.'
+
+    if ($Watch) {
+        Write-Host "Dang theo doi USB cho $DeviceId. Nhan Ctrl+C de dung."
+        $waitingForDevice = $false
+        while ($true) {
+            Start-Sleep -Seconds 2
+            try {
+                if (-not (Test-UsbForwarding)) {
+                    Set-UsbForwarding
+                    Write-Host "Da khoi phuc chuyen tiep cong $Port."
+                } elseif ($waitingForDevice) {
+                    Write-Host "USB da san sang, cong $Port da duoc chuyen tiep."
+                }
+                $waitingForDevice = $false
+            } catch {
+                if (-not $waitingForDevice) {
+                    Write-Host 'Mat chuyen tiep USB. Dang cho thiet bi ket noi lai.'
+                    $waitingForDevice = $true
+                }
+            }
+        }
+    }
 } catch {
     Write-Error $_ -ErrorAction Continue
     exit 1

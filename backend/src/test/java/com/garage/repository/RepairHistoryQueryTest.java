@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
 import org.springframework.core.type.filter.AnnotationTypeFilter;
 import org.springframework.data.jpa.repository.Query;
+import java.util.List;
 
 /** Validate JPQL against all real mappings without connecting to or changing the database. */
 class RepairHistoryQueryTest {
@@ -22,9 +23,12 @@ class RepairHistoryQueryTest {
             for (var bean : scanner.findCandidateComponents("com.garage.entity"))
                 sources.addAnnotatedClass(Class.forName(bean.getBeanClassName()));
             try (var factory = sources.buildMetadata().buildSessionFactory(); var session = factory.openSession()) {
-                for (var method : RepairHistoryRepository.class.getDeclaredMethods()) {
-                    var annotation = method.getAnnotation(Query.class);
-                    if (annotation != null) session.createQuery(annotation.value(), jakarta.persistence.Tuple.class);
+                for (var repository : List.of(RepairHistoryRepository.class, HinhAnhSuaChuaRepository.class,
+                        PhieuSuaChuaRepository.class)) {
+                    for (var method : repository.getDeclaredMethods()) {
+                        var annotation = method.getAnnotation(Query.class);
+                        if (annotation != null) session.createQuery(annotation.value());
+                    }
                 }
             }
         } finally { StandardServiceRegistryBuilder.destroy(registry); }

@@ -42,6 +42,9 @@ class VehicleHandoverServiceTest {
         reception.setXe(vehicle); reception.setDatLich(new DatLich());
         repair = new PhieuSuaChua(); repair.setMaPhieuSuaChua(20); repair.setTrangThai("HOAN_TAT");
         invoice = new HoaDon(); invoice.setTrangThai("DA_THANH_TOAN");
+        repair.setPhieuTiepNhan(reception);
+        invoice.setChiNhanh(branch);
+        invoice.setPhieuSuaChua(repair);
         when(receptions.findForHandover(10)).thenReturn(Optional.of(reception));
         when(receptions.findById(10)).thenReturn(Optional.of(reception));
         when(branches.isAllowedBranch(1)).thenReturn(true);
@@ -50,6 +53,38 @@ class VehicleHandoverServiceTest {
         when(users.findByTenDangNhapOrEmail("staff", "staff")).thenReturn(Optional.of(staff));
     }
     @AfterEach void clear() { SecurityContextHolder.clearContext(); }
+
+    @Test void sePayCompletesAppointmentOnceWithoutStaffSession() {
+        SecurityContextHolder.clearContext();
+        var receptionist = new NhanVien();
+        receptionist.setNguoiDung(staff);
+        reception.setNhanVienTiepNhan(receptionist);
+        when(handovers.existsById(10)).thenReturn(false, true);
+        assertThat(service.afterFullPayment(invoice, true)).isTrue();
+        assertThat(service.afterFullPayment(invoice, true)).isTrue();
+        assertThat(reception.getDatLich().getTrangThai()).isEqualTo("HOAN_TAT");
+        verify(handovers).save(argThat(h -> h.getNguoiBanGiao() == staff && h.getGhiChu().contains("SePay")));
+        verify(notifications).sendNotification(same(customer), anyString(), anyString(), anyString(), eq(10));
+    }
+
+    @Test void cashCoversNestedRepairsOnlyOnceAllAreFinished() {
+        var child = new PhieuSuaChua();
+        child.setMaPhieuSuaChua(21);
+        child.setPhieuCha(repair);
+        child.setPhieuTiepNhan(reception);
+        child.setTrangThai("HOAN_TAT");
+        var extra = new PhieuSuaChua();
+        extra.setMaPhieuSuaChua(22);
+        extra.setPhieuCha(child);
+        extra.setTrangThai("DANG_SUA");
+        when(repairs.findAllByPhieuTiepNhanMaTiepNhan(10)).thenReturn(List.of(repair, child, extra));
+        assertThat(service.afterFullPayment(invoice, false)).isFalse();
+        verifyNoInteractions(notifications);
+        extra.setTrangThai("HOAN_TAT");
+        assertThat(service.afterFullPayment(invoice, false)).isTrue();
+        assertThat(reception.getTrangThai()).isEqualTo("DA_BAN_GIAO");
+        verify(handovers).save(argThat(h -> h.getNguoiBanGiao() == staff));
+    }
 
     @Test void recordsAuditUpdatesStagesAndNotifiesOwner() {
         var result = service.handover(10, new HandoverRequest("  Checked  "));

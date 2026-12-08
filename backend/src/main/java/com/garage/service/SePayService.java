@@ -25,9 +25,12 @@ public class SePayService {
     private final GiaoDichSePayRepository events;
     private final jakarta.persistence.EntityManager entityManager;
 
+    private final VehicleHandoverService handovers;
+
     public SePayService(SePayProperties config, InvoiceService invoices, HoaDonRepository invoiceRepo,
                         ThanhToanRepository payments, PhienThanhToanRepository sessions, GiaoDichSePayRepository events,
-                        jakarta.persistence.EntityManager entityManager) {
+                        jakarta.persistence.EntityManager entityManager, VehicleHandoverService handovers) {
+        this.handovers = handovers;
         this.config = config; this.invoices = invoices; this.invoiceRepo = invoiceRepo;
         this.payments = payments; this.sessions = sessions; this.events = events;
         this.entityManager = entityManager;
@@ -124,6 +127,7 @@ public class SePayService {
             payments.save(payment);
             invoice.setTrangThai("DA_THANH_TOAN");
             invoiceRepo.save(invoice);
+            handovers.afterFullPayment(invoice, true);
             session.setStatus("SUCCEEDED");
             outcome = "APPLIED";
         }

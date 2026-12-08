@@ -7,7 +7,7 @@ interface CashPaymentModalProps {
   isOpen: boolean;
   invoice: InvoiceResponse | null;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (handedOver: boolean) => void;
 }
 
 export const CashPaymentModal: React.FC<CashPaymentModalProps> = ({
@@ -83,13 +83,13 @@ export const CashPaymentModal: React.FC<CashPaymentModalProps> = ({
       setLoading(true);
       setError(null);
 
-      await invoiceService.createPayment(invoice.maHoaDon, {
+      const payment = await invoiceService.createPayment(invoice.maHoaDon, {
         soTien: requiredAmount,
         phuongThuc: 'TIEN_MAT',
         maGiaoDich: notes.trim() ? notes.trim() : undefined,
       });
 
-      onSuccess();
+      onSuccess(payment.daBanGiao === true);
     } catch (err: any) {
       console.error('Lỗi khi xác nhận thanh toán tiền mặt:', err);
       const msg =

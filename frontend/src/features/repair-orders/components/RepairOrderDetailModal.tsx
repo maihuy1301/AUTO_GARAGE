@@ -17,6 +17,7 @@ import { Button } from '@/components/common/Button';
 import { AssignTechnicianModal } from './AssignTechnicianModal';
 import { RejectAssignmentModal } from './RejectAssignmentModal';
 import { RepairChatPanel } from '@/features/repair-chat/components/RepairChatPanel';
+import { RepairProgressPhotos } from './RepairProgressPhotos';
 
 interface RepairOrderDetailModalProps {
   isOpen: boolean;
@@ -32,7 +33,7 @@ export const RepairOrderDetailModal: React.FC<RepairOrderDetailModalProps> = ({
   onOrderUpdated,
 }) => {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'assignments' | 'items' | 'parts' | 'chat'>('assignments');
+  const [activeTab, setActiveTab] = useState<'assignments' | 'items' | 'parts' | 'photos' | 'chat'>('assignments');
   const [items, setItems] = useState<RepairItemResponse[]>([]);
   const [parts, setParts] = useState<RepairPartResponse[]>([]);
   const [assignments, setAssignments] = useState<AssignmentResponse[]>([]);
@@ -288,6 +289,7 @@ export const RepairOrderDetailModal: React.FC<RepairOrderDetailModalProps> = ({
           <div
             style={{
               display: 'flex',
+              flexWrap: 'wrap',
               borderBottom: '1px solid var(--color-border)',
               gap: '8px',
             }}
@@ -357,6 +359,11 @@ export const RepairOrderDetailModal: React.FC<RepairOrderDetailModalProps> = ({
               </span>
               Phụ tùng ({parts.length})
             </button>
+            <button type="button" className={`btn-ghost ${activeTab === 'photos' ? 'active' : ''}`}
+              aria-pressed={activeTab === 'photos'} onClick={() => setActiveTab('photos')}
+              style={{ padding: '10px 16px', fontWeight: 600 }}>
+              Ảnh tiến độ
+            </button>
             <button type="button" className={`btn-ghost ${activeTab === 'chat' ? 'active' : ''}`}
               onClick={() => setActiveTab('chat')} style={{ padding: '10px 16px', fontWeight: 600 }}>
               Trao đổi sửa chữa
@@ -384,6 +391,7 @@ export const RepairOrderDetailModal: React.FC<RepairOrderDetailModalProps> = ({
             ) : (
               <>
                 {activeTab === 'chat' && <RepairChatPanel key={`${user?.maNguoiDung}-${repairOrder.maPhieuSuaChua}`} orderId={repairOrder.maPhieuSuaChua} />}
+                {activeTab === 'photos' && <RepairProgressPhotos key={repairOrder.maPhieuSuaChua} orderId={repairOrder.maPhieuSuaChua} />}
                 {/* TAB: ASSIGNMENTS */}
                 {activeTab === 'assignments' && (
                   <div>

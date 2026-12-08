@@ -55,15 +55,45 @@ public class VehicleHandoverService {
         String reason = blockedReason(reception);
         if (reason != null) throw new BadRequestException(reason);
 
+        String note = request == null || request.ghiChu() == null ? null : request.ghiChu().trim();
+        return recordHandover(reception, currentStaff(), note);
+    }
+
+    // Called within the transaction that credited the invoice.
+    boolean afterFullPayment(HoaDon invoice, boolean viaSePay) {
+        var order = invoice.getPhieuSuaChua();
+        if (order == null || order.getPhieuTiepNhan() == null) return false;
+        Integer id = order.getPhieuTiepNhan().getMaTiepNhan();
+        var reception = receptions.findForHandover(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu tiếp nhận"));
+        if (!invoice.getChiNhanh().getMaChiNhanh().equals(reception.getChiNhanh().getMaChiNhanh())) {
+            throw new AccessDeniedException("Hóa đơn và phiếu tiếp nhận khác chi nhánh");
+        }
+        if (handovers.existsById(id)) return true;
+        if (blockedReason(reception) != null) return false;
+
+        // A webhook has no staff session. Record the assigned receptionist as responsible.
+        var staff = viaSePay ? reception.getNhanVienTiepNhan().getNguoiDung() : currentStaff();
+        String note = viaSePay ? "Tự động bàn giao sau khi thanh toán đủ qua SePay"
+                : "Tự động bàn giao sau khi thu đủ tiền tại quầy";
+        recordHandover(reception, staff, note);
+        return true;
+    }
+
+    private NguoiDung currentStaff() {
         var auth = SecurityContextHolder.getContext().getAuthentication();
-        var staff = users.findByTenDangNhapOrEmail(auth.getName(), auth.getName())
+        return users.findByTenDangNhapOrEmail(auth.getName(), auth.getName())
                 .filter(u -> !Boolean.FALSE.equals(u.getTrangThai()))
                 .orElseThrow(() -> new AccessDeniedException("Tài khoản bàn giao không hoạt động"));
+    }
+
+    private HandoverResponse recordHandover(PhieuTiepNhan reception, NguoiDung staff, String note) {
+        Integer id = reception.getMaTiepNhan();
         var handover = new BanGiaoXe();
         handover.setMaTiepNhan(id);
         handover.setNguoiBanGiao(staff);
         handover.setThoiGianBanGiao(LocalDateTime.now());
-        handover.setGhiChu(request == null || request.ghiChu() == null ? null : request.ghiChu().trim());
+        handover.setGhiChu(note);
         handovers.save(handover);
         reception.setTrangThai("DA_BAN_GIAO");
         if (reception.getDatLich() != null) reception.getDatLich().setTrangThai("HOAN_TAT");
@@ -96,8 +126,14 @@ public class VehicleHandoverService {
         for (var order : orders) {
             if (!"HOAN_TAT".equals(order.getTrangThai())) return "Cần hoàn tất tất cả phiếu sửa chữa trước khi bàn giao.";
             var invoice = invoices.findByPhieuSuaChuaMaPhieuSuaChua(order.getMaPhieuSuaChua());
-            if (invoice.isEmpty() && order.getPhieuCha() != null) {
-                invoice = invoices.findByPhieuSuaChuaMaPhieuSuaChua(order.getPhieuCha().getMaPhieuSuaChua());
+            var parent = order.getPhieuCha();
+            int remaining = orders.size();
+            while (invoice.isEmpty() && parent != null && remaining-- > 0) {
+                if (!reception.getMaTiepNhan().equals(parent.getPhieuTiepNhan().getMaTiepNhan())) {
+                    return "Lệnh cha thuộc phiếu tiếp nhận khác.";
+                }
+                invoice = invoices.findByPhieuSuaChuaMaPhieuSuaChua(parent.getMaPhieuSuaChua());
+                parent = parent.getPhieuCha();
             }
             if (invoice.isEmpty() || !"DA_THANH_TOAN".equals(invoice.get().getTrangThai())) {
                 return "Cần lập và thanh toán đầy đủ hóa đơn của tất cả phiếu sửa chữa trước khi bàn giao.";

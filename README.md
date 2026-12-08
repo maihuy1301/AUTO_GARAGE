@@ -148,3 +148,18 @@ Với database đã có, chạy `powershell -File database/apply-branch-coordina
 | **Database** | SQL Server 2022 (Docker) | `1433` | `localhost:1433` |
 | **Backend** | Spring Boot 3.2.5 | `8080` | `http://localhost:8080/api` |
 | **Frontend** | React 18 / Vite 5 | `3001` | `http://localhost:3001` |
+
+## 6. Ảnh tiến độ sửa chữa
+
+- Khi bắt đầu sửa xe, kỹ thuật viên mở lệnh được phân công và chọn **Cập nhật tiến độ → Đang sửa → Lưu tiến độ**. Sau đó chọn **Chụp ảnh tiến độ**, xem lại ảnh và ghi chú, rồi chọn **Lưu nội bộ** hoặc **Gửi ảnh cho khách**.
+- Quản lý và tiếp tân xem ở **Phân công kỹ thuật viên → Xem chi tiết lệnh → Ảnh tiến độ** trong phạm vi chi nhánh.
+- Khi gửi ảnh trên mobile, app hiển thị vòng tròn và phần trăm tải lên. Tab **Ảnh tiến độ** trên web có nút **Làm mới ảnh** và tự cập nhật khi đang mở.
+- Kỹ thuật viên quản lý ảnh mình đã gửi trên lệnh còn được phân công. Quản lý hoặc quản trị viên có thể quản lý ảnh trong phạm vi được cấp. Chọn **Gửi cho khách** để chia sẻ ảnh đã lưu, **Gỡ chia sẻ** để chuyển về nội bộ hoặc **Xóa ảnh** để xóa khỏi lệnh. Tiếp tân có quyền xem ảnh nội bộ trong chi nhánh.
+- Khách xem ảnh đã chia sẻ ở **Theo dõi → Chi tiết lịch hẹn → Ảnh tiến độ sửa chữa**. Với lượt sửa trực tiếp, chọn xe trong mục **Xe sửa trực tiếp** trên màn **Theo dõi**.
+- Backend dùng bảng `HinhAnhSuaChua` hiện có. Tệp được lưu trong `uploads/repair-progress` tính từ thư mục chạy backend. Có thể cấu hình đường dẫn lưu bền vững bằng `REPAIR_PHOTOS_DIR`. Sao lưu thư mục này cùng cơ sở dữ liệu. API `/api/repair-progress-photos` kiểm tra quyền cả khi liệt kê ảnh lẫn khi tải nội dung ảnh.
+
+## 7. Tự động bàn giao khi thanh toán
+
+Khi thu đủ tiền tại quầy hoặc nhận webhook SePay hợp lệ, hệ thống kiểm tra các lệnh thuộc phiếu tiếp nhận. Khi tất cả lệnh còn hiệu lực đã hoàn tất và các hóa đơn liên quan đã thanh toán đủ, hệ thống ghi nhận bàn giao, hoàn tất lịch hẹn liên kết và gửi thông báo cho khách. Lệnh phát sinh có thể dùng hóa đơn gộp của lệnh cha.
+
+Với SePay, thời điểm bàn giao trên hệ thống là lúc xử lý thanh toán đủ điều kiện, kể cả khi khách chuyển khoản từ xa. Biên bản ghi nhân viên tiếp nhận phụ trách và ghi chú tự động qua SePay. Tại quầy, biên bản ghi tài khoản thu tiền. Các phiếu đã thanh toán trước khi cập nhật có thể được bàn giao tại màn tiếp nhận.

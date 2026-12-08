@@ -160,14 +160,13 @@ class InvoiceControllerTest {
         stubUser(recep, "ROLE_FRONT_DESK");
         String token = jwtService.generateToken("receptionist", List.of("ROLE_FRONT_DESK"));
 
-        CreateInvoiceRequest req = new CreateInvoiceRequest();
         when(invoiceService.createInvoice(eq(601), any(CreateInvoiceRequest.class)))
                 .thenReturn(sampleInvoice(701, 601));
 
         mockMvc.perform(post("/api/repair-orders/601/invoice")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(req)))
+                        .content("{}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.maHoaDon").value(701));
     }

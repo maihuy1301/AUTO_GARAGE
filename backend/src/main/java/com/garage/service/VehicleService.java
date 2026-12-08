@@ -247,7 +247,7 @@ public class VehicleService {
         return model;
     }
 
-    private KhachHang getAuthenticatedCustomer(Authentication auth) {
+    KhachHang getAuthenticatedCustomer(Authentication auth) {
         NguoiDung user = getAuthenticatedUser(auth);
         return khachHangRepository.findByNguoiDungMaNguoiDung(user.getMaNguoiDung())
                 .orElseThrow(() -> new ResourceNotFoundException(

@@ -16,24 +16,41 @@ Flutter app dùng chung cho khách hàng và kỹ thuật viên của hệ thố
 
 ## Chạy ứng dụng
 
+Chạy backend trước, sau đó mở terminal tại thư mục `mobile` và chạy `flutter pub get`.
+
+### Android thật qua USB
+
+Cắm cáp, bật USB debugging và chấp nhận kết nối ADB trên điện thoại. Chạy lệnh sau trong một terminal và giữ terminal mở trong lúc thử app.
+
 ```powershell
-flutter pub get
+powershell -NoProfile -ExecutionPolicy Bypass -File .\connect-usb.ps1 -Watch
+```
+
+Chạy app trong terminal thứ hai.
+
+```powershell
 flutter run
 ```
 
-Mặc định hiện tại app gọi `http://127.0.0.1:8080/api` cho Android thật qua USB. Địa chỉ này chỉ tới backend máy tính sau khi thiết lập `adb reverse`; đường chuyển tiếp có thể mất khi rút cáp, khởi động lại điện thoại hoặc ADB.
+App mặc định gọi `http://127.0.0.1:8080/api`. Script kiểm tra backend và chuyển tiếp cổng 8080 từ điện thoại về máy tính bằng `adb reverse`. Khi rút cáp, Android có thể mất chuyển tiếp. Với `-Watch`, script tự khôi phục chuyển tiếp khi ADB nhận lại cùng thiết bị. Nếu màn hình app đang hiển thị lỗi, bấm **Thử lại** sau khi script báo đã khôi phục. Nhấn `Ctrl+C` để dừng theo dõi. Bỏ `-Watch` để chỉ thiết lập một lần.
 
-Trong VS Code mở repository gốc, chọn **Garage Mobile (Điện thoại thật - USB)**. Task trước Run kiểm tra backend và thiết lập lại chuyển tiếp. Nếu chạy bằng terminal, từ thư mục `mobile` chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\connect-usb.ps1` trước khi tự chạy `flutter run`. App đang mở bị mất kết nối USB thì chạy lại script, sau đó bấm Thử lại; không cần build lại app nếu URL không đổi. Có nhiều điện thoại thì thêm `-DeviceId <id-tu-adb-devices>`.
+Khi có nhiều thiết bị, dùng `-DeviceId <id-tu-adb-devices>` cho script và `flutter run -d <id-tu-adb-devices>` để chọn cùng một máy.
 
-Android Emulator: chọn profile **Garage Mobile (Android Emulator)** hoặc tự chạy `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080/api`. Backend phải chạy ở cổng 8080. Không đổi URL mặc định trong source mỗi khi chuyển thiết bị; dùng profile hoặc `--dart-define`. `API_BASE_URL` là cấu hình lúc chạy/build Flutter, không tự đọc từ file `.env` của backend; đổi URL cần dừng và chạy lại app.
-
-Với thiết bị thật, iOS simulator hoặc desktop, truyền URL backend có thể truy cập được:
+### Android Emulator
 
 ```powershell
-flutter run --dart-define=API_BASE_URL=http://<backend-host>:8080/api
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080/api
 ```
 
-HTTP cleartext chỉ được bật trong Android debug manifest. Bản phát hành cần dùng backend HTTPS.
+### Điện thoại qua Wi-Fi hoặc backend từ xa
+
+Để dùng backend local qua Wi-Fi, thay `IP_MAY_TINH` bằng IPv4 của máy chạy backend. Từ trình duyệt trên điện thoại, kiểm tra URL `http://IP_MAY_TINH:8080/api/brands` trả về dữ liệu trước khi chạy app.
+
+```powershell
+flutter run --dart-define=API_BASE_URL=http://IP_MAY_TINH:8080/api
+```
+
+Với backend đã triển khai, đặt `API_BASE_URL` thành URL HTTPS của API. Flutter dùng giá trị này lúc chạy/build cho cả REST và WebSocket. Sau khi đổi URL, dừng và chạy lại app.
 
 ### Xử lý màn hình đen trên Android emulator
 
