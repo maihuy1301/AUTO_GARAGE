@@ -99,6 +99,12 @@ export const BulkPartModal: React.FC<BulkPartModalProps> = ({
           const rawGiaBan = r['Giá bán (VNĐ)'] ?? r['Giá bán'] ?? r['GiaBan'] ?? 0;
           const giaBan = parseNumber(rawGiaBan);
 
+          const rawChuKyNgay = r['Chu kỳ BD (ngày)'] ?? r['ChuKyBaoDuongNgay'] ?? 0;
+          const chuKyBaoDuongNgay = Math.max(0, Math.round(parseNumber(rawChuKyNgay)));
+
+          const rawChuKyKm = r['Chu kỳ BD (km)'] ?? r['ChuKyBaoDuongKm'] ?? 0;
+          const chuKyBaoDuongKm = Math.max(0, Math.round(parseNumber(rawChuKyKm)));
+
           const codeUpper = rawCode.toUpperCase();
           let err: string | undefined = undefined;
 
@@ -126,6 +132,8 @@ export const BulkPartModal: React.FC<BulkPartModalProps> = ({
               donViTinh: donViTinh || 'Cái',
               giaNhap,
               giaBan,
+              chuKyBaoDuongNgay,
+              chuKyBaoDuongKm,
             },
             error: err,
             isValid: !err,

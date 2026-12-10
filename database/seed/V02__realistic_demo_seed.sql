@@ -30,20 +30,20 @@ DECLARE @b0 INT;
 IF (SELECT COUNT(*) FROM dbo.ChiNhanh WHERE TenChiNhanh IN (N'AutoCare Quận 7',N'Garage Central Chi Nhánh 1') OR MaChiNhanh=1) > 1 THROW 51101, 'Ambiguous branch name.', 1;
 SELECT @b0=MaChiNhanh FROM dbo.ChiNhanh WHERE TenChiNhanh IN (N'AutoCare Quận 7',N'Garage Central Chi Nhánh 1') OR MaChiNhanh=1;
 IF @b0 IS NULL BEGIN
-INSERT INTO dbo.ChiNhanh (TenChiNhanh, DiaChi, SoDienThoai, Email, TrangThai) VALUES (N'AutoCare Quận 7', N'128 Nguyễn Văn Linh, TP. Hồ Chí Minh', N'02873001001', N'chinhanh1@autocare.example', 1);
-SET @b0=CONVERT(INT,SCOPE_IDENTITY()); END ELSE UPDATE dbo.ChiNhanh SET TenChiNhanh=N'AutoCare Quận 7', DiaChi=N'128 Nguyễn Văn Linh, TP. Hồ Chí Minh', SoDienThoai=N'02873001001', Email=N'chinhanh1@autocare.example' WHERE MaChiNhanh=@b0;
+INSERT INTO dbo.ChiNhanh (TenChiNhanh, DiaChi, ViDo, KinhDo, SoDienThoai, Email, TrangThai) VALUES (N'AutoCare Quận 7', N'128 Nguyễn Văn Linh, TP. Hồ Chí Minh', 10.7295, 106.7058, N'02873001001', N'chinhanh1@autocare.example', 1);
+SET @b0=CONVERT(INT,SCOPE_IDENTITY()); END ELSE UPDATE dbo.ChiNhanh SET TenChiNhanh=N'AutoCare Quận 7', DiaChi=N'128 Nguyễn Văn Linh, TP. Hồ Chí Minh', ViDo=10.7295, KinhDo=106.7058, SoDienThoai=N'02873001001', Email=N'chinhanh1@autocare.example' WHERE MaChiNhanh=@b0;
 DECLARE @b1 INT;
 IF (SELECT COUNT(*) FROM dbo.ChiNhanh WHERE TenChiNhanh IN (N'AutoCare Bình Thạnh',N'Garage Chi Nhánh 2 Bình Thạnh') OR MaChiNhanh=2) > 1 THROW 51101, 'Ambiguous branch name.', 1;
 SELECT @b1=MaChiNhanh FROM dbo.ChiNhanh WHERE TenChiNhanh IN (N'AutoCare Bình Thạnh',N'Garage Chi Nhánh 2 Bình Thạnh') OR MaChiNhanh=2;
 IF @b1 IS NULL BEGIN
-INSERT INTO dbo.ChiNhanh (TenChiNhanh, DiaChi, SoDienThoai, Email, TrangThai) VALUES (N'AutoCare Bình Thạnh', N'246 Điện Biên Phủ, TP. Hồ Chí Minh', N'02873001002', N'chinhanh2@autocare.example', 1);
-SET @b1=CONVERT(INT,SCOPE_IDENTITY()); END ELSE UPDATE dbo.ChiNhanh SET TenChiNhanh=N'AutoCare Bình Thạnh', DiaChi=N'246 Điện Biên Phủ, TP. Hồ Chí Minh', SoDienThoai=N'02873001002', Email=N'chinhanh2@autocare.example' WHERE MaChiNhanh=@b1;
+INSERT INTO dbo.ChiNhanh (TenChiNhanh, DiaChi, ViDo, KinhDo, SoDienThoai, Email, TrangThai) VALUES (N'AutoCare Bình Thạnh', N'246 Điện Biên Phủ, TP. Hồ Chí Minh', 10.8012, 106.7115, N'02873001002', N'chinhanh2@autocare.example', 1);
+SET @b1=CONVERT(INT,SCOPE_IDENTITY()); END ELSE UPDATE dbo.ChiNhanh SET TenChiNhanh=N'AutoCare Bình Thạnh', DiaChi=N'246 Điện Biên Phủ, TP. Hồ Chí Minh', ViDo=10.8012, KinhDo=106.7115, SoDienThoai=N'02873001002', Email=N'chinhanh2@autocare.example' WHERE MaChiNhanh=@b1;
 DECLARE @b2 INT;
 IF (SELECT COUNT(*) FROM dbo.ChiNhanh WHERE TenChiNhanh IN (N'AutoCare Thủ Đức',NULL)) > 1 THROW 51101, 'Ambiguous branch name.', 1;
 SELECT @b2=MaChiNhanh FROM dbo.ChiNhanh WHERE TenChiNhanh IN (N'AutoCare Thủ Đức',NULL);
 IF @b2 IS NULL BEGIN
-INSERT INTO dbo.ChiNhanh (TenChiNhanh, DiaChi, SoDienThoai, Email, TrangThai) VALUES (N'AutoCare Thủ Đức', N'79 Võ Văn Ngân, TP. Hồ Chí Minh', N'02873001003', N'chinhanh3@autocare.example', 1);
-SET @b2=CONVERT(INT,SCOPE_IDENTITY()); END ELSE UPDATE dbo.ChiNhanh SET TenChiNhanh=N'AutoCare Thủ Đức', DiaChi=N'79 Võ Văn Ngân, TP. Hồ Chí Minh', SoDienThoai=N'02873001003', Email=N'chinhanh3@autocare.example' WHERE MaChiNhanh=@b2;
+INSERT INTO dbo.ChiNhanh (TenChiNhanh, DiaChi, ViDo, KinhDo, SoDienThoai, Email, TrangThai) VALUES (N'AutoCare Thủ Đức', N'79 Võ Văn Ngân, TP. Hồ Chí Minh', 10.8507, 106.7654, N'02873001003', N'chinhanh3@autocare.example', 1);
+SET @b2=CONVERT(INT,SCOPE_IDENTITY()); END ELSE UPDATE dbo.ChiNhanh SET TenChiNhanh=N'AutoCare Thủ Đức', DiaChi=N'79 Võ Văn Ngân, TP. Hồ Chí Minh', ViDo=10.8507, KinhDo=106.7654, SoDienThoai=N'02873001003', Email=N'chinhanh3@autocare.example' WHERE MaChiNhanh=@b2;
 DECLARE @staffUser0 INT = (SELECT MaNguoiDung FROM dbo.NguoiDung WHERE TenDangNhap=N'manager');
 IF @staffUser0 IS NULL BEGIN
 INSERT INTO dbo.NguoiDung (TenDangNhap, MatKhauHash, HoTen, Email, SoDienThoai, TrangThai, NgayTao) VALUES (N'manager', @PasswordHash, N'Nguyễn Hoàng Nam', N'nhansu1@autocare.example', N'0888000001', 1, DATEADD(HOUR, 9, DATEADD(DAY, -180, @Today)));
@@ -2664,55 +2664,55 @@ DECLARE @customerUser19 INT = CONVERT(INT, SCOPE_IDENTITY());
 INSERT INTO dbo.NguoiDung_VaiTro SELECT @customerUser19,MaVaiTro FROM dbo.VaiTro WHERE TenVaiTro='ROLE_CUSTOMER';
 INSERT INTO dbo.KhachHang (MaNguoiDung, DiaChi, NgaySinh) VALUES (@customerUser19, N'157 Nguyễn Thị Thập, TP. Hồ Chí Minh', N'1981-08-20');
 DECLARE @customer19 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer0, N'51K-310.00', @model0, 2017, N'Trắng', N'DEMO0000000000001', 16500, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer0, N'51K-31000', @model0, 2017, N'Trắng', N'DEMO0000000000001', 16500, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle0 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer1, N'50H-311.37', @model1, 2018, N'Đen', N'DEMO0000000000002', 19200, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer1, N'50H-31137', @model1, 2018, N'Đen', N'DEMO0000000000002', 19200, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle1 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer2, N'60K-312.74', @model4, 2019, N'Bạc', N'DEMO0000000000003', 21900, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer2, N'60K-31274', @model4, 2019, N'Bạc', N'DEMO0000000000003', 21900, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle2 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer3, N'51K-314.11', @model5, 2020, N'Xám', N'DEMO0000000000004', 24600, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer3, N'51K-31411', @model5, 2020, N'Xám', N'DEMO0000000000004', 24600, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle3 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer4, N'50H-315.48', @model8, 2021, N'Đỏ', N'DEMO0000000000005', 27300, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer4, N'50H-31548', @model8, 2021, N'Đỏ', N'DEMO0000000000005', 27300, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle4 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer5, N'60K-316.85', @model9, 2022, N'Xanh', N'DEMO0000000000006', 28500, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer5, N'60K-31685', @model9, 2022, N'Xanh', N'DEMO0000000000006', 28500, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle5 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer6, N'51K-318.22', @model12, 2023, N'Trắng', N'DEMO0000000000007', 31200, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer6, N'51K-31822', @model12, 2023, N'Trắng', N'DEMO0000000000007', 31200, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle6 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer7, N'50H-319.59', @model13, 2024, N'Đen', N'DEMO0000000000008', 33900, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer7, N'50H-31959', @model13, 2024, N'Đen', N'DEMO0000000000008', 33900, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle7 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer8, N'60K-320.96', @model16, 2017, N'Bạc', N'DEMO0000000000009', 36600, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer8, N'60K-32096', @model16, 2017, N'Bạc', N'DEMO0000000000009', 36600, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle8 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer9, N'51K-322.33', @model17, 2018, N'Xám', N'DEMO0000000000010', 39300, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer9, N'51K-32233', @model17, 2018, N'Xám', N'DEMO0000000000010', 39300, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle9 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer10, N'50H-323.70', @model20, 2019, N'Đỏ', N'DEMO0000000000011', 42000, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer10, N'50H-32370', @model20, 2019, N'Đỏ', N'DEMO0000000000011', 42000, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle10 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer11, N'60K-325.07', @model21, 2020, N'Xanh', N'DEMO0000000000012', 44700, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer11, N'60K-32507', @model21, 2020, N'Xanh', N'DEMO0000000000012', 44700, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle11 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer12, N'51K-326.44', @model24, 2021, N'Trắng', N'DEMO0000000000013', 47400, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer12, N'51K-32644', @model24, 2021, N'Trắng', N'DEMO0000000000013', 47400, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle12 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer13, N'50H-327.81', @model25, 2022, N'Đen', N'DEMO0000000000014', 50100, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer13, N'50H-32781', @model25, 2022, N'Đen', N'DEMO0000000000014', 50100, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle13 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer14, N'60K-329.18', @model28, 2023, N'Bạc', N'DEMO0000000000015', 52800, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer14, N'60K-32918', @model28, 2023, N'Bạc', N'DEMO0000000000015', 52800, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle14 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer15, N'51K-330.55', @model29, 2024, N'Xám', N'DEMO0000000000016', 55500, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer15, N'51K-33055', @model29, 2024, N'Xám', N'DEMO0000000000016', 55500, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle15 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer16, N'50H-331.92', @model32, 2017, N'Đỏ', N'DEMO0000000000017', 58200, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer16, N'50H-33192', @model32, 2017, N'Đỏ', N'DEMO0000000000017', 58200, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle16 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer17, N'60K-333.29', @model33, 2018, N'Xanh', N'DEMO0000000000018', 60900, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer17, N'60K-33329', @model33, 2018, N'Xanh', N'DEMO0000000000018', 60900, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle17 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer18, N'51K-334.66', @model36, 2019, N'Trắng', N'DEMO0000000000019', 63600, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer18, N'51K-33466', @model36, 2019, N'Trắng', N'DEMO0000000000019', 63600, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle18 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer19, N'50H-336.03', @model37, 2020, N'Đen', N'DEMO0000000000020', 66300, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer19, N'50H-33603', @model37, 2020, N'Đen', N'DEMO0000000000020', 66300, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle19 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer0, N'60K-337.40', @model2, 2021, N'Bạc', N'DEMO0000000000021', 69000, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer0, N'60K-33740', @model2, 2021, N'Bạc', N'DEMO0000000000021', 69000, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle20 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer1, N'51K-338.77', @model6, 2022, N'Xám', N'DEMO0000000000022', 71700, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer1, N'51K-33877', @model6, 2022, N'Xám', N'DEMO0000000000022', 71700, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle21 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer2, N'50H-340.14', @model10, 2023, N'Đỏ', N'DEMO0000000000023', 74400, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer2, N'50H-34014', @model10, 2023, N'Đỏ', N'DEMO0000000000023', 74400, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle22 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer3, N'60K-341.51', @model14, 2024, N'Xanh', N'DEMO0000000000024', 77100, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer3, N'60K-34151', @model14, 2024, N'Xanh', N'DEMO0000000000024', 77100, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle23 INT = CONVERT(INT, SCOPE_IDENTITY());
-INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer4, N'51K-342.88', @model18, 2017, N'Trắng', N'DEMO0000000000025', 79800, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
+INSERT INTO dbo.Xe (MaKhachHang, BienSo, MaModel, NamSanXuat, MauXe, SoVIN, SoKmHienTai, NgayTao, TrangThai) VALUES (@customer4, N'51K-34288', @model18, 2017, N'Trắng', N'DEMO0000000000025', 79800, DATEADD(HOUR, 9, DATEADD(DAY, -100, @Today)), 1);
 DECLARE @vehicle24 INT = CONVERT(INT, SCOPE_IDENTITY());
 IF NOT EXISTS (SELECT 1 FROM dbo.TonKho WHERE MaChiNhanh=@b0 AND MaPhuTung=@part0) INSERT INTO dbo.TonKho(MaChiNhanh,MaPhuTung,SoLuongTon,SoLuongToiThieu) VALUES(@b0,@part0,0,5);
 UPDATE dbo.TonKho SET SoLuongTon=SoLuongTon+20 WHERE MaChiNhanh=@b0 AND MaPhuTung=@part0;
@@ -4772,9 +4772,134 @@ IF EXISTS (SELECT 1 FROM dbo.HoaDon h
  OUTER APPLY (SELECT SUM(p.ThanhTien) amount FROM dbo.HoaDon_PhuTung p WHERE p.MaHoaDon=h.MaHoaDon) p
  OUTER APPLY (SELECT SUM(t.SoTien) amount FROM dbo.ThanhToan t WHERE t.MaHoaDon=h.MaHoaDon AND t.TrangThai='THANH_CONG') paid
  WHERE h.MaHoaDon=@invoice24 AND (h.TongTien<>ISNULL(s.amount,0)+ISNULL(p.amount,0) OR h.ThanhTien<>h.TongTien OR (h.TrangThai='DA_THANH_TOAN' AND h.ThanhTien<>ISNULL(paid.amount,0)))) THROW 51112, 'Invoice or payment mismatch.', 1;
+-- ==========================================================
+-- Maintenance cycles (PhuTung & DichVu) and NhacBaoDuong metadata
+-- ==========================================================
+-- 1) PhuTung periodic maintenance cycles
+UPDATE dbo.PhuTung SET ChuKyBaoDuongNgay = 180, ChuKyBaoDuongKm = 5000
+WHERE MaPhuTungCode IN (N'OIL-5W30', N'MAT045', N'MAT046');
+
+UPDATE dbo.PhuTung SET ChuKyBaoDuongNgay = 730, ChuKyBaoDuongKm = 40000
+WHERE MaPhuTungCode IN (N'MAT047', N'MAT048', N'MAT049', N'MAT050', N'MAT051', N'MAT052', N'MAT053');
+
+UPDATE dbo.PhuTung SET ChuKyBaoDuongNgay = 180, ChuKyBaoDuongKm = 10000
+WHERE MaPhuTungCode IN (N'FILTER-OIL', N'TOY004', N'HON001', N'HYU001', N'KIA001', N'MAZ001', N'FOR001', N'MIT001', N'SUZ001');
+
+UPDATE dbo.PhuTung SET ChuKyBaoDuongNgay = 180, ChuKyBaoDuongKm = 15000
+WHERE MaPhuTungCode IN (
+    N'TOY001', N'TOY002', N'TOY003', N'HON002', N'HON003', N'HYU002', N'HYU003',
+    N'KIA002', N'KIA003', N'MAZ002', N'MAZ003', N'FOR002', N'FOR005',
+    N'MIT002', N'MIT003', N'SUZ002', N'NIS001', N'VIN001'
+);
+
+UPDATE dbo.PhuTung SET ChuKyBaoDuongNgay = 365, ChuKyBaoDuongKm = 40000
+WHERE MaPhuTungCode IN (N'HYU005', N'FOR003', N'MIT005');
+
+UPDATE dbo.PhuTung SET ChuKyBaoDuongNgay = 365, ChuKyBaoDuongKm = 30000
+WHERE MaPhuTungCode IN (N'BRAKE-PAD', N'HON004', N'HYU004', N'KIA004', N'MAZ004', N'FOR004', N'MIT004');
+
+UPDATE dbo.PhuTung SET ChuKyBaoDuongNgay = 1095, ChuKyBaoDuongKm = 60000
+WHERE MaPhuTungCode IN (N'HON005', N'KIA005', N'MAZ005');
+
+-- 2) DichVu periodic maintenance cycles (fallback when no cycled part is attached)
+UPDATE dbo.DichVu SET ChuKyBaoDuongNgay = 180, ChuKyBaoDuongKm = 5000
+WHERE TenDichVu IN (N'Thay dầu động cơ');
+
+UPDATE dbo.DichVu SET ChuKyBaoDuongNgay = 180, ChuKyBaoDuongKm = 10000
+WHERE TenDichVu IN (
+    N'Kiểm tra phanh',
+    N'Kiểm tra bảo dưỡng tổng quát',
+    N'Thay lọc gió động cơ',
+    N'Vệ sinh bướm ga điện tử',
+    N'Vệ sinh phanh đĩa hai bánh trước',
+    N'Bảo dưỡng phanh tang trống hai bánh sau',
+    N'Kiểm tra áp suất và tình trạng bốn lốp',
+    N'Đảo bốn bánh xe',
+    N'Cân bằng động bốn bánh xe',
+    N'Cân chỉnh góc đặt bánh xe',
+    N'Vệ sinh dàn lạnh không tháo táp-lô',
+    N'Thay lọc gió điều hòa'
+);
+
+UPDATE dbo.DichVu SET ChuKyBaoDuongNgay = 365, ChuKyBaoDuongKm = 30000
+WHERE TenDichVu IN (N'Thay má phanh trước hai bánh');
+
+UPDATE dbo.DichVu SET ChuKyBaoDuongNgay = 730, ChuKyBaoDuongKm = 40000
+WHERE TenDichVu IN (
+    N'Thay dầu phanh và xả khí',
+    N'Thay nước làm mát động cơ',
+    N'Thay dầu hộp số tự động bằng xả đáy',
+    N'Thay dầu hộp số sàn'
+);
+
+UPDATE dbo.DichVu SET ChuKyBaoDuongNgay = 1095, ChuKyBaoDuongKm = 60000
+WHERE TenDichVu IN (N'Thay bộ bugi động cơ xăng bốn xi lanh');
+
+-- 3) Enrich seeded NhacBaoDuong records with MaChiNhanh, MaPhuTung, TenHangMuc, NgayTao & demo states
+UPDATE n
+SET
+    n.MaChiNhanh = o.MaChiNhanh,
+    n.MaPhuTung = pPart.MaPhuTung,
+    n.TenHangMuc = COALESCE(pPart.TenPhuTung, dv.TenDichVu, N'Bảo dưỡng định kỳ'),
+    n.NgayTao = COALESCE(bg.ThoiGianBanGiao, o.ThoiGianHoanTat, @Today)
+FROM dbo.NhacBaoDuong n
+LEFT JOIN dbo.PhieuSuaChua o ON o.MaPhieuSuaChua = n.MaPhieuSuaChua
+LEFT JOIN dbo.BanGiaoXe bg ON bg.MaTiepNhan = o.MaTiepNhan
+LEFT JOIN dbo.DichVu dv ON dv.MaDichVu = n.MaDichVu
+OUTER APPLY (
+    SELECT TOP 1 pt.MaPhuTung, pt.TenPhuTung
+    FROM dbo.PhieuSuaChua_PhuTung psp
+    JOIN dbo.PhuTung pt ON pt.MaPhuTung = psp.MaPhuTung
+    WHERE psp.MaPhieuSuaChua = n.MaPhieuSuaChua
+      AND (pt.ChuKyBaoDuongNgay > 0 OR pt.ChuKyBaoDuongKm > 0)
+    ORDER BY psp.MaChiTiet
+) pPart
+WHERE n.MaPhieuSuaChua IS NOT NULL;
+
+-- Demo state distribution across branches so Web & Mobile showcase all reminder statuses immediately
+UPDATE dbo.NhacBaoDuong
+SET NgayDuKien = CONVERT(DATE, DATEADD(DAY, 3, @Today)),
+    TrangThai = N'CHO_NHAC',
+    DaGuiThongBao = 0,
+    NgayGuiThongBao = NULL
+WHERE MaPhieuSuaChua = @order0;
+
+UPDATE dbo.NhacBaoDuong
+SET NgayDuKien = CONVERT(DATE, DATEADD(DAY, 4, @Today)),
+    TrangThai = N'DA_NHAC',
+    DaGuiThongBao = 1,
+    NgayGuiThongBao = DATEADD(HOUR, 8, @Today)
+WHERE MaPhieuSuaChua = @order1;
+
+UPDATE dbo.NhacBaoDuong
+SET NgayDuKien = CONVERT(DATE, DATEADD(DAY, -18, @Today)),
+    TrangThai = N'QUA_HAN',
+    DaGuiThongBao = 1,
+    NgayGuiThongBao = DATEADD(HOUR, 8, DATEADD(DAY, -25, @Today))
+WHERE MaPhieuSuaChua = @order2;
+
+UPDATE dbo.NhacBaoDuong
+SET TrangThai = N'HOAN_TAT',
+    DaGuiThongBao = 1,
+    NgayGuiThongBao = DATEADD(HOUR, 8, DATEADD(DAY, -20, @Today))
+WHERE MaPhieuSuaChua = @order3;
+
+UPDATE dbo.NhacBaoDuong
+SET NgayDuKien = CONVERT(DATE, DATEADD(DAY, 2, @Today)),
+    TrangThai = N'CHO_NHAC',
+    DaGuiThongBao = 0,
+    NgayGuiThongBao = NULL
+WHERE MaPhieuSuaChua = @order4;
+
+-- Matching MAINTENANCE_REMINDER notifications for already-notified demo vehicles (@vehicle1, @vehicle2)
+INSERT INTO dbo.ThongBao (MaNguoiDung, TieuDe, NoiDung, LoaiThongBao, MaThamChieu, DaDoc, NgayTao)
+VALUES
+    (@customerUser1, N'Nhắc bảo dưỡng định kỳ sắp đến hạn', N'Xe của bạn sắp đến mốc bảo dưỡng định kỳ trong vài ngày tới. Mở Lịch bảo dưỡng để đặt lịch nhanh.', N'MAINTENANCE_REMINDER', @vehicle1, 0, DATEADD(HOUR, 8, @Today)),
+    (@customerUser2, N'Nhắc bảo dưỡng định kỳ đã quá hạn', N'Xe của bạn đã quá mốc bảo dưỡng dự kiến. Vui lòng đặt lịch sớm để kiểm tra và bảo dưỡng an toàn.', N'MAINTENANCE_REMINDER', @vehicle2, 0, DATEADD(HOUR, 8, DATEADD(DAY, -25, @Today)));
+
 DROP TABLE #SeedOpeningStock;
 COMMIT TRANSACTION;
-PRINT N'V02 complete: 3 branches, 18 staff profiles, 20 new customers, 25 new vehicles, 40 appointments, 30 receptions, 35 repair orders, 25 invoices, 15 reviews.';
+PRINT N'V02 complete: 3 branches, 18 staff profiles, 20 new customers, 25 new vehicles, 40 appointments, 30 receptions, 35 repair orders, 25 invoices, 15 reviews, 20 enriched maintenance reminders.';
 END TRY
 BEGIN CATCH
  IF @@TRANCOUNT>0 ROLLBACK TRANSACTION;

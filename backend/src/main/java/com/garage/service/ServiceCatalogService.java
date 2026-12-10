@@ -203,6 +203,8 @@ public class ServiceCatalogService {
         dichVu.setMoTa(request.getMoTa());
         dichVu.setDonGia(request.getDonGia());
         dichVu.setThoiGianDuKien(request.getThoiGianDuKien());
+        dichVu.setChuKyBaoDuongNgay(request.getChuKyBaoDuongNgay() != null ? request.getChuKyBaoDuongNgay() : 0);
+        dichVu.setChuKyBaoDuongKm(request.getChuKyBaoDuongKm() != null ? request.getChuKyBaoDuongKm() : 0);
         dichVu.setTrangThai(true);
 
         DichVu saved = dichVuRepository.save(dichVu);
@@ -230,6 +232,12 @@ public class ServiceCatalogService {
         dichVu.setMoTa(request.getMoTa());
         dichVu.setDonGia(request.getDonGia());
         dichVu.setThoiGianDuKien(request.getThoiGianDuKien());
+        if (request.getChuKyBaoDuongNgay() != null) {
+            dichVu.setChuKyBaoDuongNgay(request.getChuKyBaoDuongNgay());
+        }
+        if (request.getChuKyBaoDuongKm() != null) {
+            dichVu.setChuKyBaoDuongKm(request.getChuKyBaoDuongKm());
+        }
 
         DichVu saved = dichVuRepository.save(dichVu);
 
@@ -315,7 +323,7 @@ public class ServiceCatalogService {
         BigDecimal servicePrice = dv.getDonGia() != null ? dv.getDonGia() : BigDecimal.ZERO;
         BigDecimal estimatedTotal = servicePrice.add(totalPartPrice);
 
-        return new ServiceResponse(
+        ServiceResponse response = new ServiceResponse(
                 dv.getMaDichVu(),
                 maLoai,
                 tenLoai,
@@ -328,5 +336,8 @@ public class ServiceCatalogService {
                 totalPartPrice,
                 estimatedTotal
         );
+        response.setChuKyBaoDuongNgay(dv.getChuKyBaoDuongNgay());
+        response.setChuKyBaoDuongKm(dv.getChuKyBaoDuongKm());
+        return response;
     }
 }

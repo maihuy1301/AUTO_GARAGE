@@ -9,6 +9,7 @@ interface ReceptionDetailModalProps {
   hasRepairOrder?: boolean;
   onClose: () => void;
   onCreateRepairOrder?: (reception: ReceptionResponse) => void;
+  onCancelReception?: (reception: ReceptionResponse) => void;
   onHandedOver?: () => void;
 }
 
@@ -18,6 +19,7 @@ export const ReceptionDetailModal: React.FC<ReceptionDetailModalProps> = ({
   hasRepairOrder = false,
   onClose,
   onCreateRepairOrder,
+  onCancelReception,
   onHandedOver,
 }) => {
   if (!isOpen || !reception) return null;
@@ -256,9 +258,13 @@ export const ReceptionDetailModal: React.FC<ReceptionDetailModalProps> = ({
           <HandoverPanel key={reception.maTiepNhan} receptionId={reception.maTiepNhan} onCompleted={onHandedOver} />
         </div>
         {/* Footer */}
-        <div className="modal-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div>
-            {!hasRepairOrder && reception.trangThai !== 'DA_BAN_GIAO' && onCreateRepairOrder && (
+        <div className="modal-footer" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            {!hasRepairOrder &&
+              reception.trangThai !== 'DA_BAN_GIAO' &&
+              reception.trangThai !== 'HOAN_TAT' &&
+              reception.trangThai !== 'HUY' &&
+              onCreateRepairOrder && (
               <Button
                 type="button"
                 variant="primary"
@@ -271,6 +277,22 @@ export const ReceptionDetailModal: React.FC<ReceptionDetailModalProps> = ({
                   build
                 </span>
                 Tạo Lệnh Sửa Chữa
+              </Button>
+            )}
+            {!hasRepairOrder &&
+              reception.trangThai !== 'DA_BAN_GIAO' &&
+              reception.trangThai !== 'HOAN_TAT' &&
+              reception.trangThai !== 'HUY' &&
+              onCancelReception && (
+              <Button
+                type="button"
+                variant="danger"
+                onClick={() => onCancelReception(reception)}
+              >
+                <span className="material-symbols-outlined" style={{ fontSize: '18px', marginRight: '6px' }}>
+                  cancel
+                </span>
+                Hủy tiếp nhận
               </Button>
             )}
             {hasRepairOrder && (

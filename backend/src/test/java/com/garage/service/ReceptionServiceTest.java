@@ -298,4 +298,67 @@ class ReceptionServiceTest {
                 .isInstanceOf(AccessDeniedException.class)
                 .hasMessageContaining("chi nhánh khác");
     }
+
+    // ==========================================
+    // 5. CANCEL RECEPTION SLIP
+    // ==========================================
+
+    @Test
+    void cancelReception_noActiveRepairOrder_cancelsSlipAndLinkedAppointment() {
+        setStaffAuth(receptionistUser, "ROLE_FRONT_DESK");
+        PhieuSuaChuaRepository mockOrderRepo = mock(PhieuSuaChuaRepository.class);
+        MaintenanceReminderService mockReminderService = mock(MaintenanceReminderService.class);
+        receptionService.setPhieuSuaChuaRepository(mockOrderRepo);
+        receptionService.setMaintenanceReminderService(mockReminderService);
+
+        appointmentBranch1.setTrangThai("DA_TIEP_NHAN");
+        receptionSlip1.setTrangThai("DA_TIEP_NHAN");
+        receptionSlip1.setDatLich(appointmentBranch1);
+
+        when(phieuTiepNhanRepository.findById(501)).thenReturn(Optional.of(receptionSlip1));
+        when(branchAuthorizationService.isAllowedBranch(1)).thenReturn(true);
+        when(mockOrderRepo.findAllByPhieuTiepNhanMaTiepNhan(501)).thenReturn(List.of());
+        when(phieuTiepNhanRepository.save(any(PhieuTiepNhan.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(datLichRepository.save(any(DatLich.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        ReceptionResponse res = receptionService.cancelReception(501);
+
+        assertThat(res.getTrangThai()).isEqualTo("HUY");
+        assertThat(appointmentBranch1.getTrangThai()).isEqualTo("HUY");
+        verify(mockReminderService).onAppointmentCancelled(appointmentBranch1);
+        verify(customerProgressNotifier).appointmentChanged(appointmentBranch1, "DA_TIEP_NHAN");
+    }
+
+    @Test
+    void cancelReception_withActiveRepairOrder_throwsBadRequest() {
+        setStaffAuth(receptionistUser, "ROLE_FRONT_DESK");
+        PhieuSuaChuaRepository mockOrderRepo = mock(PhieuSuaChuaRepository.class);
+        receptionService.setPhieuSuaChuaRepository(mockOrderRepo);
+
+        receptionSlip1.setTrangThai("DA_TIEP_NHAN");
+        PhieuSuaChua activeOrder = new PhieuSuaChua();
+        activeOrder.setMaPhieuSuaChua(901);
+        activeOrder.setTrangThai("DANG_SUA");
+
+        when(phieuTiepNhanRepository.findById(501)).thenReturn(Optional.of(receptionSlip1));
+        when(branchAuthorizationService.isAllowedBranch(1)).thenReturn(true);
+        when(mockOrderRepo.findAllByPhieuTiepNhanMaTiepNhan(501)).thenReturn(List.of(activeOrder));
+
+        assertThatThrownBy(() -> receptionService.cancelReception(501))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("lệnh sửa chữa");
+    }
+
+    @Test
+    void cancelReception_alreadyHandedOver_throwsBadRequest() {
+        setStaffAuth(receptionistUser, "ROLE_FRONT_DESK");
+        receptionSlip1.setTrangThai("DA_BAN_GIAO");
+
+        when(phieuTiepNhanRepository.findById(501)).thenReturn(Optional.of(receptionSlip1));
+        when(branchAuthorizationService.isAllowedBranch(1)).thenReturn(true);
+
+        assertThatThrownBy(() -> receptionService.cancelReception(501))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("bàn giao");
+    }
 }

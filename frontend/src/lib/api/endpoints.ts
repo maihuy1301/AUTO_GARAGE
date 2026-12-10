@@ -21,6 +21,7 @@ export const API_ENDPOINTS = {
   QUOTATIONS: '/quotations',
   INVOICES: '/invoices',
   NOTIFICATIONS: '/notifications',
+  MAINTENANCE_REMINDERS: '/maintenance-reminders',
   CHAT: '/chat',
   SUPPORT_CHAT: '/support-chat',
   REPAIR_CHAT: '/repair-chat',

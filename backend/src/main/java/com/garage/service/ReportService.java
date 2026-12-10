@@ -213,7 +213,9 @@ public class ReportService {
         Optional<ChiNhanh> branchOpt = resolveBranchAndValidateDates(branchCode, from, to);
         int maxResults = (limit != null && limit > 0) ? limit : 10;
 
-        List<PhieuSuaChuaDichVu> items = phieuSuaChuaDichVuRepository.findAll();
+        List<PhieuSuaChuaDichVu> items = phieuSuaChuaDichVuRepository.findAll().stream()
+                .filter(i -> !"HUY".equalsIgnoreCase(i.getTrangThai()))
+                .collect(Collectors.toList());
         if (branchOpt.isPresent()) {
             Integer branchId = branchOpt.get().getMaChiNhanh();
             items = items.stream()

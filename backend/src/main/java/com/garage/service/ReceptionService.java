@@ -30,6 +30,9 @@ public class ReceptionService {
     private final XeRepository xeRepository;
     private final BranchAuthorizationService branchAuthorizationService;
     private final CustomerProgressNotifier customerProgressNotifier;
+    private MaintenanceReminderService maintenanceReminderService;
+    private PhieuSuaChuaRepository phieuSuaChuaRepository;
+    private HoaDonRepository hoaDonRepository;
 
     public ReceptionService(PhieuTiepNhanRepository phieuTiepNhanRepository,
                             DatLichRepository datLichRepository,
@@ -45,6 +48,21 @@ public class ReceptionService {
         this.xeRepository = xeRepository;
         this.branchAuthorizationService = branchAuthorizationService;
         this.customerProgressNotifier = customerProgressNotifier;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setMaintenanceReminderService(MaintenanceReminderService maintenanceReminderService) {
+        this.maintenanceReminderService = maintenanceReminderService;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setPhieuSuaChuaRepository(PhieuSuaChuaRepository phieuSuaChuaRepository) {
+        this.phieuSuaChuaRepository = phieuSuaChuaRepository;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setHoaDonRepository(HoaDonRepository hoaDonRepository) {
+        this.hoaDonRepository = hoaDonRepository;
     }
 
     /**
@@ -113,6 +131,9 @@ public class ReceptionService {
                 if (xe != null && (xe.getSoKmHienTai() == null || request.getSoKm() > xe.getSoKmHienTai())) {
                     xe.setSoKmHienTai(request.getSoKm());
                     xeRepository.save(xe);
+                    if (maintenanceReminderService != null) {
+                        maintenanceReminderService.onVehicleOdometerUpdated(xe);
+                    }
                 }
             }
         }
@@ -164,6 +185,64 @@ public class ReceptionService {
         }
 
         return mapToReceptionResponse(slip);
+    }
+
+    /**
+     * Hủy phiếu tiếp nhận đã check-in:
+     * - Chỉ cho phép nhân viên (ADMIN, MANAGER, FRONT_DESK) đúng chi nhánh
+     * - Chặn nếu đã bàn giao, hoàn tất, đã hủy, hoặc đang có lệnh sửa chữa hoạt động / đã xuất hóa đơn
+     * - Đồng bộ hủy lịch hẹn (DatLich -> HUY) và khôi phục nhắc bảo dưỡng nếu có
+     */
+    @Transactional
+    public ReceptionResponse cancelReception(Integer id) {
+        PhieuTiepNhan slip = phieuTiepNhanRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phiếu tiếp nhận với ID: " + id));
+
+        if (!branchAuthorizationService.isAllowedBranch(slip.getChiNhanh().getMaChiNhanh())) {
+            throw new AccessDeniedException("Forbidden: Bạn không có quyền hủy phiếu tiếp nhận của chi nhánh khác");
+        }
+
+        String currentStatus = slip.getTrangThai();
+        if ("HUY".equalsIgnoreCase(currentStatus)) {
+            throw new BadRequestException("Phiếu tiếp nhận này đã được hủy trước đó");
+        }
+        if ("DA_BAN_GIAO".equalsIgnoreCase(currentStatus) || "HOAN_TAT".equalsIgnoreCase(currentStatus)) {
+            throw new BadRequestException("Không thể hủy phiếu tiếp nhận đã hoàn tất hoặc đã bàn giao xe");
+        }
+
+        if (phieuSuaChuaRepository != null) {
+            List<PhieuSuaChua> orders = phieuSuaChuaRepository.findAllByPhieuTiepNhanMaTiepNhan(id);
+            if (orders != null) {
+                boolean hasActiveOrder = orders.stream()
+                        .anyMatch(o -> !"HUY".equalsIgnoreCase(o.getTrangThai()));
+                if (hasActiveOrder) {
+                    throw new BadRequestException("Không thể hủy phiếu tiếp nhận đang có lệnh sửa chữa hoạt động. Vui lòng hủy lệnh sửa chữa trước");
+                }
+                if (hoaDonRepository != null) {
+                    boolean hasInvoice = orders.stream()
+                            .anyMatch(o -> hoaDonRepository.existsByPhieuSuaChuaMaPhieuSuaChua(o.getMaPhieuSuaChua()));
+                    if (hasInvoice) {
+                        throw new BadRequestException("Không thể hủy phiếu tiếp nhận đã xuất hóa đơn");
+                    }
+                }
+            }
+        }
+
+        slip.setTrangThai("HUY");
+        PhieuTiepNhan saved = phieuTiepNhanRepository.save(slip);
+
+        DatLich linkedAppointment = slip.getDatLich();
+        if (linkedAppointment != null && !"HUY".equalsIgnoreCase(linkedAppointment.getTrangThai())) {
+            String prevAppointmentStatus = linkedAppointment.getTrangThai();
+            linkedAppointment.setTrangThai("HUY");
+            DatLich savedAppt = datLichRepository.save(linkedAppointment);
+            if (maintenanceReminderService != null) {
+                maintenanceReminderService.onAppointmentCancelled(savedAppt);
+            }
+            customerProgressNotifier.appointmentChanged(savedAppt, prevAppointmentStatus);
+        }
+
+        return mapToReceptionResponse(saved);
     }
 
     // --- Private Helpers ---

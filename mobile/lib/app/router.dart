@@ -11,6 +11,7 @@ import '../features/auth/presentation/register_page.dart';
 import '../features/customer/presentation/account_page.dart';
 import '../features/customer/presentation/profile_page.dart';
 import '../features/customer/presentation/customer_shell.dart';
+import '../features/maintenance_reminders/presentation/maintenance_reminders_page.dart';
 import '../features/notifications/presentation/notifications_page.dart';
 import '../features/public/presentation/home_page.dart';
 import '../features/public/presentation/nearby_garages_page.dart';
@@ -69,6 +70,9 @@ class AppRouter {
                   ),
                   initialBranchId: int.tryParse(
                     state.uri.queryParameters['branchId'] ?? '',
+                  ),
+                  initialServiceIds: _parseIntList(
+                    state.uri.queryParameters['serviceIds'],
                   ),
                 ),
               ),
@@ -131,6 +135,15 @@ class AppRouter {
                         ),
                       );
                     },
+                  ),
+                  GoRoute(
+                    path: 'maintenance-reminders',
+                    builder: (context, state) => MaintenanceRemindersPage(
+                      key: ObjectKey(authController.session),
+                      initialVehicleId: int.tryParse(
+                        state.uri.queryParameters['vehicleId'] ?? '',
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -282,5 +295,14 @@ class AppRouter {
       return null;
     }
     return value;
+  }
+
+  static List<int> _parseIntList(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return const [];
+    return raw
+        .split(',')
+        .map((part) => int.tryParse(part.trim()))
+        .whereType<int>()
+        .toList();
   }
 }

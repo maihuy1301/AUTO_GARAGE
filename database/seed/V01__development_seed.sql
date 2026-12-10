@@ -26,14 +26,14 @@ IF NOT EXISTS (SELECT 1 FROM VaiTro WHERE TenVaiTro = 'ROLE_CUSTOMER')
 
 IF NOT EXISTS (SELECT 1 FROM ChiNhanh WHERE TenChiNhanh = N'Garage Central Chi Nhánh 1')
 BEGIN
-    INSERT INTO ChiNhanh (TenChiNhanh, DiaChi, SoDienThoai, Email, TrangThai)
-    VALUES (N'Garage Central Chi Nhánh 1', N'123 Nguyễn Văn Linh, Quận 7, TP.HCM', '02873000001', 'branch1@autocare.local', 1);
+    INSERT INTO ChiNhanh (TenChiNhanh, DiaChi, ViDo, KinhDo, SoDienThoai, Email, TrangThai)
+    VALUES (N'Garage Central Chi Nhánh 1', N'123 Nguyễn Văn Linh, Quận 7, TP.HCM', 10.7295, 106.7058, '02873000001', 'branch1@autocare.local', 1);
 END;
 
 IF NOT EXISTS (SELECT 1 FROM ChiNhanh WHERE TenChiNhanh = N'Garage Chi Nhánh 2 Bình Thạnh')
 BEGIN
-    INSERT INTO ChiNhanh (TenChiNhanh, DiaChi, SoDienThoai, Email, TrangThai)
-    VALUES (N'Garage Chi Nhánh 2 Bình Thạnh', N'45 Điện Biên Phủ, Bình Thạnh, TP.HCM', '02873000002', 'branch2@autocare.local', 1);
+    INSERT INTO ChiNhanh (TenChiNhanh, DiaChi, ViDo, KinhDo, SoDienThoai, Email, TrangThai)
+    VALUES (N'Garage Chi Nhánh 2 Bình Thạnh', N'45 Điện Biên Phủ, Bình Thạnh, TP.HCM', 10.8012, 106.7115, '02873000002', 'branch2@autocare.local', 1);
 END;
 
 DECLARE @Branch1 INT = (SELECT MaChiNhanh FROM ChiNhanh WHERE TenChiNhanh = N'Garage Central Chi Nhánh 1');

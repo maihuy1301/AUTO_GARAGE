@@ -23,6 +23,8 @@ export const PartModal: React.FC<PartModalProps> = ({
   const [donViTinh, setDonViTinh] = useState<string>('Cái');
   const [giaNhap, setGiaNhap] = useState<number>(0);
   const [giaBan, setGiaBan] = useState<number>(0);
+  const [chuKyBaoDuongNgay, setChuKyBaoDuongNgay] = useState<number>(0);
+  const [chuKyBaoDuongKm, setChuKyBaoDuongKm] = useState<number>(0);
 
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,12 +37,16 @@ export const PartModal: React.FC<PartModalProps> = ({
         setDonViTinh(part.donViTinh || 'Cái');
         setGiaNhap(part.giaNhap || 0);
         setGiaBan(part.giaBan || 0);
+        setChuKyBaoDuongNgay(part.chuKyBaoDuongNgay || 0);
+        setChuKyBaoDuongKm(part.chuKyBaoDuongKm || 0);
       } else {
         setMaPhuTungCode('');
         setTenPhuTung('');
         setDonViTinh('Cái');
         setGiaNhap(50000);
         setGiaBan(100000);
+        setChuKyBaoDuongNgay(0);
+        setChuKyBaoDuongKm(0);
       }
       setError(null);
     }
@@ -73,6 +79,8 @@ export const PartModal: React.FC<PartModalProps> = ({
           donViTinh: donViTinh.trim(),
           giaNhap,
           giaBan,
+          chuKyBaoDuongNgay: Math.max(0, chuKyBaoDuongNgay || 0),
+          chuKyBaoDuongKm: Math.max(0, chuKyBaoDuongKm || 0),
         };
         await inventoryService.updatePart(part.maPhuTung, payload);
       } else {
@@ -82,6 +90,8 @@ export const PartModal: React.FC<PartModalProps> = ({
           donViTinh: donViTinh.trim(),
           giaNhap,
           giaBan,
+          chuKyBaoDuongNgay: Math.max(0, chuKyBaoDuongNgay || 0),
+          chuKyBaoDuongKm: Math.max(0, chuKyBaoDuongKm || 0),
         };
         await inventoryService.createPart(payload);
       }
@@ -241,6 +251,40 @@ export const PartModal: React.FC<PartModalProps> = ({
                 className="form-control"
                 value={giaBan}
                 onChange={(e) => setGiaBan(Number(e.target.value))}
+                style={{ fontSize: '0.85rem' }}
+              />
+            </div>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div className="form-group" style={{ margin: 0 }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>
+                Chu kỳ bảo dưỡng (ngày)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="30"
+                className="form-control"
+                placeholder="0 = không nhắc"
+                value={chuKyBaoDuongNgay}
+                onChange={(e) => setChuKyBaoDuongNgay(Math.max(0, Number(e.target.value)))}
+                style={{ fontSize: '0.85rem' }}
+              />
+            </div>
+
+            <div className="form-group" style={{ margin: 0 }}>
+              <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>
+                Chu kỳ bảo dưỡng (km)
+              </label>
+              <input
+                type="number"
+                min="0"
+                step="1000"
+                className="form-control"
+                placeholder="0 = không giới hạn km"
+                value={chuKyBaoDuongKm}
+                onChange={(e) => setChuKyBaoDuongKm(Math.max(0, Number(e.target.value)))}
                 style={{ fontSize: '0.85rem' }}
               />
             </div>

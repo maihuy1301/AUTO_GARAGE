@@ -122,12 +122,34 @@ public class InvoiceService {
             // Lấy nhân viên thu ngân từ tài khoản đang đăng nhập
             NhanVien cashier = getCurrentEmployee();
 
-            // Gom toàn bộ dịch vụ và phụ tùng của tất cả các phiếu trong cây
+            // Gom toàn bộ dịch vụ và phụ tùng hợp lệ (bỏ qua các dịch vụ đã HUY và phụ tùng gắn theo dịch vụ HUY)
             List<PhieuSuaChuaDichVu> repairServices = new ArrayList<>();
+            Set<Integer> cancelledServiceIds = new HashSet<>();
             List<PhieuSuaChuaPhuTung> repairParts = new ArrayList<>();
             for (PhieuSuaChua ro : familyOrders) {
-                repairServices.addAll(phieuSuaChuaDichVuRepository.findByPhieuSuaChuaMaPhieuSuaChua(ro.getMaPhieuSuaChua()));
-                repairParts.addAll(phieuSuaChuaPhuTungRepository.findByPhieuSuaChuaMaPhieuSuaChua(ro.getMaPhieuSuaChua()));
+                List<PhieuSuaChuaDichVu> orderServices = phieuSuaChuaDichVuRepository.findByPhieuSuaChuaMaPhieuSuaChua(ro.getMaPhieuSuaChua());
+                if (orderServices != null) {
+                    for (PhieuSuaChuaDichVu s : orderServices) {
+                        if ("HUY".equalsIgnoreCase(s.getTrangThai())) {
+                            if (s.getMaChiTiet() != null) {
+                                cancelledServiceIds.add(s.getMaChiTiet());
+                            }
+                        } else {
+                            repairServices.add(s);
+                        }
+                    }
+                }
+                List<PhieuSuaChuaPhuTung> orderParts = phieuSuaChuaPhuTungRepository.findByPhieuSuaChuaMaPhieuSuaChua(ro.getMaPhieuSuaChua());
+                if (orderParts != null) {
+                    for (PhieuSuaChuaPhuTung p : orderParts) {
+                        if (p.getDichVuChiTiet() != null
+                                && p.getDichVuChiTiet().getMaChiTiet() != null
+                                && cancelledServiceIds.contains(p.getDichVuChiTiet().getMaChiTiet())) {
+                            continue;
+                        }
+                        repairParts.add(p);
+                    }
+                }
             }
 
             if (repairServices.isEmpty() && repairParts.isEmpty()) {

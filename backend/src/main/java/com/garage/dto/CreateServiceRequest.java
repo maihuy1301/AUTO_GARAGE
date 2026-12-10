@@ -27,6 +27,12 @@ public class CreateServiceRequest {
     @Min(value = 1, message = "Thời gian dự kiến không hợp lệ")
     private Integer thoiGianDuKien;
 
+    @Min(value = 0, message = "Chu kỳ bảo dưỡng (ngày) không được âm")
+    private Integer chuKyBaoDuongNgay;
+
+    @Min(value = 0, message = "Chu kỳ bảo dưỡng (km) không được âm")
+    private Integer chuKyBaoDuongKm;
+
     private List<ServicePartItemRequest> defaultParts;
 
     public CreateServiceRequest() {}
@@ -69,6 +75,22 @@ public class CreateServiceRequest {
 
     public void setThoiGianDuKien(Integer thoiGianDuKien) {
         this.thoiGianDuKien = thoiGianDuKien;
+    }
+
+    public Integer getChuKyBaoDuongNgay() {
+        return chuKyBaoDuongNgay;
+    }
+
+    public void setChuKyBaoDuongNgay(Integer chuKyBaoDuongNgay) {
+        this.chuKyBaoDuongNgay = chuKyBaoDuongNgay;
+    }
+
+    public Integer getChuKyBaoDuongKm() {
+        return chuKyBaoDuongKm;
+    }
+
+    public void setChuKyBaoDuongKm(Integer chuKyBaoDuongKm) {
+        this.chuKyBaoDuongKm = chuKyBaoDuongKm;
     }
 
     public List<ServicePartItemRequest> getDefaultParts() {

@@ -28,6 +28,12 @@ public class DichVu {
     @Column(name = "ThoiGianDuKien")
     private Integer thoiGianDuKien;
 
+    @Column(name = "ChuKyBaoDuongNgay", nullable = false)
+    private Integer chuKyBaoDuongNgay = 0;
+
+    @Column(name = "ChuKyBaoDuongKm", nullable = false)
+    private Integer chuKyBaoDuongKm = 0;
+
     @Column(name = "TrangThai")
     private Boolean trangThai = true;
 
@@ -79,6 +85,22 @@ public class DichVu {
 
     public void setThoiGianDuKien(Integer thoiGianDuKien) {
         this.thoiGianDuKien = thoiGianDuKien;
+    }
+
+    public Integer getChuKyBaoDuongNgay() {
+        return chuKyBaoDuongNgay;
+    }
+
+    public void setChuKyBaoDuongNgay(Integer chuKyBaoDuongNgay) {
+        this.chuKyBaoDuongNgay = chuKyBaoDuongNgay != null ? chuKyBaoDuongNgay : 0;
+    }
+
+    public Integer getChuKyBaoDuongKm() {
+        return chuKyBaoDuongKm;
+    }
+
+    public void setChuKyBaoDuongKm(Integer chuKyBaoDuongKm) {
+        this.chuKyBaoDuongKm = chuKyBaoDuongKm != null ? chuKyBaoDuongKm : 0;
     }
 
     public Boolean getTrangThai() {

@@ -58,4 +58,12 @@ public class ReceptionController {
         ReceptionResponse response = receptionService.getReceptionSlipById(id);
         return ResponseEntity.ok(ApiResponse.success("Lấy thông tin phiếu tiếp nhận thành công", response));
     }
+
+    /** PATCH /api/reception/{id}/cancel — Hủy phiếu tiếp nhận (và lịch hẹn liên kết nếu có) */
+    @PatchMapping("/{id}/cancel")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'FRONT_DESK')")
+    public ResponseEntity<ApiResponse<ReceptionResponse>> cancelReception(@PathVariable Integer id) {
+        ReceptionResponse response = receptionService.cancelReception(id);
+        return ResponseEntity.ok(ApiResponse.success("Hủy phiếu tiếp nhận thành công", response));
+    }
 }

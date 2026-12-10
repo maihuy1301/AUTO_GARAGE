@@ -34,6 +34,8 @@ export interface ServiceResponse {
   moTa?: string;
   donGia: number;
   thoiGianDuKien?: number;
+  chuKyBaoDuongNgay?: number;
+  chuKyBaoDuongKm?: number;
   trangThai: boolean;
   parts?: ServicePartResponse[];
   tienPhuTungDuKien?: number;
@@ -51,6 +53,8 @@ export interface CreateServiceRequest {
   moTa?: string;
   donGia: number;
   thoiGianDuKien?: number;
+  chuKyBaoDuongNgay?: number;
+  chuKyBaoDuongKm?: number;
   defaultParts?: ServicePartItemRequest[];
 }
 
@@ -60,5 +64,7 @@ export interface UpdateServiceRequest {
   moTa?: string;
   donGia: number;
   thoiGianDuKien?: number;
+  chuKyBaoDuongNgay?: number;
+  chuKyBaoDuongKm?: number;
   defaultParts?: ServicePartItemRequest[];
 }

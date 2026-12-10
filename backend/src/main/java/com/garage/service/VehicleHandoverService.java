@@ -23,6 +23,7 @@ public class VehicleHandoverService {
     private final NguoiDungRepository users;
     private final BranchAuthorizationService branches;
     private final NotificationService notifications;
+    private MaintenanceReminderService maintenanceReminders;
 
     public VehicleHandoverService(PhieuTiepNhanRepository receptions, PhieuSuaChuaRepository repairs,
             HoaDonRepository invoices, BanGiaoXeRepository handovers, NguoiDungRepository users,
@@ -34,6 +35,11 @@ public class VehicleHandoverService {
         this.users = users;
         this.branches = branches;
         this.notifications = notifications;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setMaintenanceReminders(MaintenanceReminderService maintenanceReminders) {
+        this.maintenanceReminders = maintenanceReminders;
     }
 
     @Transactional(readOnly = true)
@@ -98,6 +104,9 @@ public class VehicleHandoverService {
         reception.setTrangThai("DA_BAN_GIAO");
         if (reception.getDatLich() != null) reception.getDatLich().setTrangThai("HOAN_TAT");
         receptions.save(reception);
+        if (maintenanceReminders != null) {
+            maintenanceReminders.handleVehicleHandover(reception, handover);
+        }
 
         Xe vehicle = reception.getXe();
         NguoiDung customer = vehicle.getKhachHang() == null ? null : vehicle.getKhachHang().getNguoiDung();

@@ -13,6 +13,7 @@ import com.garage.entity.DichVuPhuTung;
 import com.garage.entity.KhachHang;
 import com.garage.entity.NguoiDung;
 import com.garage.entity.NhanVien;
+import com.garage.entity.PhieuSuaChua;
 import com.garage.entity.PhuTung;
 import com.garage.entity.Xe;
 import com.garage.exception.BadRequestException;
@@ -23,9 +24,12 @@ import com.garage.repository.DatLichDichVuRepository;
 import com.garage.repository.DatLichRepository;
 import com.garage.repository.DichVuPhuTungRepository;
 import com.garage.repository.DichVuRepository;
+import com.garage.repository.HoaDonRepository;
 import com.garage.repository.KhachHangRepository;
 import com.garage.repository.NguoiDungRepository;
 import com.garage.repository.NhanVienRepository;
+import com.garage.repository.PhieuSuaChuaRepository;
+import com.garage.repository.PhieuTiepNhanRepository;
 import com.garage.repository.XeRepository;
 import com.garage.security.BranchAuthorizationService;
 import com.garage.security.CustomUserDetails;
@@ -56,6 +60,10 @@ public class AppointmentService {
     private final BranchAuthorizationService branchAuthorizationService;
     private final WebSocketEventPublisher webSocketEventPublisher;
     private final CustomerProgressNotifier customerProgressNotifier;
+    private MaintenanceReminderService maintenanceReminderService;
+    private PhieuTiepNhanRepository phieuTiepNhanRepository;
+    private PhieuSuaChuaRepository phieuSuaChuaRepository;
+    private HoaDonRepository hoaDonRepository;
 
     public AppointmentService(DatLichRepository datLichRepository,
                               DatLichDichVuRepository datLichDichVuRepository,
@@ -81,6 +89,26 @@ public class AppointmentService {
         this.branchAuthorizationService = branchAuthorizationService;
         this.webSocketEventPublisher = webSocketEventPublisher;
         this.customerProgressNotifier = customerProgressNotifier;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setMaintenanceReminderService(MaintenanceReminderService maintenanceReminderService) {
+        this.maintenanceReminderService = maintenanceReminderService;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setPhieuTiepNhanRepository(PhieuTiepNhanRepository phieuTiepNhanRepository) {
+        this.phieuTiepNhanRepository = phieuTiepNhanRepository;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setPhieuSuaChuaRepository(PhieuSuaChuaRepository phieuSuaChuaRepository) {
+        this.phieuSuaChuaRepository = phieuSuaChuaRepository;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setHoaDonRepository(HoaDonRepository hoaDonRepository) {
+        this.hoaDonRepository = hoaDonRepository;
     }
 
     /**
@@ -198,6 +226,7 @@ public class AppointmentService {
         DatLich saved = datLichRepository.save(datLich);
 
         // 5. Lưu danh sách dịch vụ đã chọn nếu có
+        List<DichVu> selectedServices = new java.util.ArrayList<>();
         if (request.getMaDichVuList() != null && !request.getMaDichVuList().isEmpty()) {
             List<Integer> distinctServiceIds = request.getMaDichVuList().stream()
                     .filter(java.util.Objects::nonNull)
@@ -215,7 +244,11 @@ public class AppointmentService {
 
                 DatLichDichVu datLichDichVu = new DatLichDichVu(saved, dichVu);
                 datLichDichVuRepository.save(datLichDichVu);
+                selectedServices.add(dichVu);
             }
+        }
+        if (maintenanceReminderService != null && !selectedServices.isEmpty()) {
+            maintenanceReminderService.onAppointmentCreated(saved, selectedServices);
         }
 
         AppointmentResponse response = mapToAppointmentResponse(saved);
@@ -241,12 +274,50 @@ public class AppointmentService {
         if ("HUY".equalsIgnoreCase(currentStatus)) {
             throw new BadRequestException("Lịch hẹn này đã được hủy trước đó");
         }
-        if (!"CHO_XAC_NHAN".equalsIgnoreCase(currentStatus) && !"DA_XAC_NHAN".equalsIgnoreCase(currentStatus)) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean isStaff = auth != null && auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(r -> r.equals("ROLE_ADMIN") || r.equals("ROLE_MANAGER") || r.equals("ROLE_FRONT_DESK"));
+
+        if ("DA_TIEP_NHAN".equalsIgnoreCase(currentStatus) && isStaff) {
+            if (phieuTiepNhanRepository != null) {
+                phieuTiepNhanRepository.findByDatLichMaDatLich(id).ifPresent(slip -> {
+                    String slipStatus = slip.getTrangThai();
+                    if ("DA_BAN_GIAO".equalsIgnoreCase(slipStatus) || "HOAN_TAT".equalsIgnoreCase(slipStatus)) {
+                        throw new BadRequestException("Không thể hủy lịch hẹn đã hoàn tất hoặc đã bàn giao xe");
+                    }
+                    if (phieuSuaChuaRepository != null) {
+                        List<PhieuSuaChua> orders = phieuSuaChuaRepository.findAllByPhieuTiepNhanMaTiepNhan(slip.getMaTiepNhan());
+                        if (orders != null) {
+                            boolean hasActiveOrder = orders.stream()
+                                    .anyMatch(o -> !"HUY".equalsIgnoreCase(o.getTrangThai()));
+                            if (hasActiveOrder) {
+                                throw new BadRequestException("Không thể hủy lịch hẹn đang có lệnh sửa chữa hoạt động. Vui lòng hủy lệnh sửa chữa trước");
+                            }
+                            if (hoaDonRepository != null) {
+                                boolean hasInvoice = orders.stream()
+                                        .anyMatch(o -> hoaDonRepository.existsByPhieuSuaChuaMaPhieuSuaChua(o.getMaPhieuSuaChua()));
+                                if (hasInvoice) {
+                                    throw new BadRequestException("Không thể hủy lịch hẹn đã xuất hóa đơn");
+                                }
+                            }
+                        }
+                    }
+                    if (!"HUY".equalsIgnoreCase(slipStatus)) {
+                        slip.setTrangThai("HUY");
+                        phieuTiepNhanRepository.save(slip);
+                    }
+                });
+            }
+        } else if (!"CHO_XAC_NHAN".equalsIgnoreCase(currentStatus) && !"DA_XAC_NHAN".equalsIgnoreCase(currentStatus)) {
             throw new BadRequestException("Không thể hủy lịch hẹn đang ở trạng thái: " + currentStatus);
         }
 
         datLich.setTrangThai("HUY");
         DatLich updated = datLichRepository.save(datLich);
+        if (maintenanceReminderService != null) {
+            maintenanceReminderService.onAppointmentCancelled(updated);
+        }
         customerProgressNotifier.appointmentChanged(updated, currentStatus);
         AppointmentResponse response = mapToAppointmentResponse(updated);
         publishAppointmentEvent("APPOINTMENT_CANCELLED", response, "Lịch hẹn #" + response.getMaDatLich() + " đã được hủy");

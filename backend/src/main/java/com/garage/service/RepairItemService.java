@@ -8,8 +8,11 @@ import com.garage.exception.BadRequestException;
 import com.garage.exception.DuplicateResourceException;
 import com.garage.exception.ResourceNotFoundException;
 import com.garage.repository.DichVuRepository;
+import com.garage.repository.GiaoDichKhoRepository;
 import com.garage.repository.PhieuSuaChuaDichVuRepository;
+import com.garage.repository.PhieuSuaChuaPhuTungRepository;
 import com.garage.repository.PhieuSuaChuaRepository;
+import com.garage.repository.TonKhoRepository;
 import com.garage.security.BranchAuthorizationService;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -26,6 +29,9 @@ public class RepairItemService {
     private final PhieuSuaChuaRepository phieuSuaChuaRepository;
     private final DichVuRepository dichVuRepository;
     private final BranchAuthorizationService branchAuthorizationService;
+    private PhieuSuaChuaPhuTungRepository phieuSuaChuaPhuTungRepository;
+    private GiaoDichKhoRepository giaoDichKhoRepository;
+    private TonKhoRepository tonKhoRepository;
 
     public RepairItemService(PhieuSuaChuaDichVuRepository phieuSuaChuaDichVuRepository,
                              PhieuSuaChuaRepository phieuSuaChuaRepository,
@@ -35,6 +41,21 @@ public class RepairItemService {
         this.phieuSuaChuaRepository = phieuSuaChuaRepository;
         this.dichVuRepository = dichVuRepository;
         this.branchAuthorizationService = branchAuthorizationService;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setPhieuSuaChuaPhuTungRepository(PhieuSuaChuaPhuTungRepository phieuSuaChuaPhuTungRepository) {
+        this.phieuSuaChuaPhuTungRepository = phieuSuaChuaPhuTungRepository;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setGiaoDichKhoRepository(GiaoDichKhoRepository giaoDichKhoRepository) {
+        this.giaoDichKhoRepository = giaoDichKhoRepository;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setTonKhoRepository(TonKhoRepository tonKhoRepository) {
+        this.tonKhoRepository = tonKhoRepository;
     }
 
     /**
@@ -119,12 +140,81 @@ public class RepairItemService {
             item.setDonGia(request.getDonGia());
         }
 
+        String previousStatus = item.getTrangThai();
         if (request.getTrangThai() != null) {
             item.setTrangThai(request.getTrangThai());
         }
 
         PhieuSuaChuaDichVu updated = phieuSuaChuaDichVuRepository.save(item);
+        if (!"HUY".equalsIgnoreCase(previousStatus) && "HUY".equalsIgnoreCase(updated.getTrangThai())) {
+            refundExportedPartsForCancelledService(order, updated);
+        }
         return mapToRepairItemResponse(updated);
+    }
+
+    private void refundExportedPartsForCancelledService(PhieuSuaChua order, PhieuSuaChuaDichVu cancelledService) {
+        if (phieuSuaChuaPhuTungRepository == null || giaoDichKhoRepository == null || tonKhoRepository == null) {
+            return;
+        }
+        if (order == null || order.getChiNhanh() == null || cancelledService == null || cancelledService.getMaChiTiet() == null) {
+            return;
+        }
+        List<PhieuSuaChuaPhuTung> orderParts = phieuSuaChuaPhuTungRepository.findByPhieuSuaChuaMaPhieuSuaChua(order.getMaPhieuSuaChua());
+        if (orderParts == null || orderParts.isEmpty()) return;
+
+        List<PhieuSuaChuaPhuTung> cancelledParts = orderParts.stream()
+                .filter(p -> p.getDichVuChiTiet() != null
+                        && cancelledService.getMaChiTiet().equals(p.getDichVuChiTiet().getMaChiTiet()))
+                .toList();
+        if (cancelledParts.isEmpty()) return;
+
+        Integer branchId = order.getChiNhanh().getMaChiNhanh();
+        for (PhieuSuaChuaPhuTung partItem : cancelledParts) {
+            PhuTung pt = partItem.getPhuTung();
+            if (pt == null || pt.getMaPhuTung() == null) continue;
+            int cancelledQty = partItem.getSoLuong() != null ? partItem.getSoLuong() : 0;
+            if (cancelledQty <= 0) continue;
+
+            List<GiaoDichKho> txs = giaoDichKhoRepository.findByPhieuSuaChuaMaPhieuSuaChua(order.getMaPhieuSuaChua());
+            int netExported = 0;
+            if (txs != null) {
+                for (GiaoDichKho tx : txs) {
+                    if (tx.getPhuTung() != null && pt.getMaPhuTung().equals(tx.getPhuTung().getMaPhuTung())) {
+                        int qty = tx.getSoLuong() != null ? tx.getSoLuong() : 0;
+                        if ("XUAT".equalsIgnoreCase(tx.getLoaiGiaoDich()) || "XUAT_SUA_CHUA".equalsIgnoreCase(tx.getLoaiGiaoDich())) {
+                            netExported += qty;
+                        } else if ("HOAN_TRA".equalsIgnoreCase(tx.getLoaiGiaoDich())) {
+                            netExported -= qty;
+                        }
+                    }
+                }
+            }
+            if (netExported <= 0) continue;
+
+            int activeRemainingQty = orderParts.stream()
+                    .filter(p -> p.getPhuTung() != null && pt.getMaPhuTung().equals(p.getPhuTung().getMaPhuTung()))
+                    .filter(p -> p.getDichVuChiTiet() == null || !"HUY".equalsIgnoreCase(p.getDichVuChiTiet().getTrangThai()))
+                    .mapToInt(p -> p.getSoLuong() != null ? p.getSoLuong() : 0)
+                    .sum();
+
+            int excessExported = Math.max(0, netExported - activeRemainingQty);
+            int refundQty = Math.min(cancelledQty, excessExported);
+            if (refundQty <= 0) continue;
+
+            tonKhoRepository.findByIdMaChiNhanhAndIdMaPhuTung(branchId, pt.getMaPhuTung()).ifPresent(tonKho -> {
+                tonKho.setSoLuongTon((tonKho.getSoLuongTon() != null ? tonKho.getSoLuongTon() : 0) + refundQty);
+                tonKhoRepository.save(tonKho);
+
+                GiaoDichKho gd = new GiaoDichKho();
+                gd.setChiNhanh(order.getChiNhanh());
+                gd.setPhuTung(pt);
+                gd.setLoaiGiaoDich("HOAN_TRA");
+                gd.setSoLuong(refundQty);
+                gd.setPhieuSuaChua(order);
+                gd.setGhiChu("Hoàn trả phụ tùng do hủy dịch vụ #" + cancelledService.getMaChiTiet() + " trên phiếu sửa chữa #" + order.getMaPhieuSuaChua());
+                giaoDichKhoRepository.save(gd);
+            });
+        }
     }
 
     /**

@@ -9,6 +9,7 @@ interface ReceptionTableProps {
   repairOrderSlipIds?: Set<number>;
   onViewDetail: (reception: ReceptionResponse) => void;
   onCreateRepairOrder?: (reception: ReceptionResponse) => void;
+  onCancelReception?: (reception: ReceptionResponse) => void;
 }
 
 export const ReceptionTable: React.FC<ReceptionTableProps> = ({
@@ -17,6 +18,7 @@ export const ReceptionTable: React.FC<ReceptionTableProps> = ({
   repairOrderSlipIds = new Set(),
   onViewDetail,
   onCreateRepairOrder,
+  onCancelReception,
 }) => {
   const [currentPage, setCurrentPage] = React.useState<number>(1);
   const pageSize = 10;
@@ -102,6 +104,10 @@ export const ReceptionTable: React.FC<ReceptionTableProps> = ({
               const tone = ReceptionStatusTone[item.trangThai] || 'primary';
               const statusLabel = ReceptionStatusLabels[item.trangThai] || item.trangThai;
               const hasOrder = repairOrderSlipIds.has(item.maTiepNhan);
+              const isTerminalStatus =
+                item.trangThai === 'HUY' ||
+                item.trangThai === 'DA_BAN_GIAO' ||
+                item.trangThai === 'HOAN_TAT';
 
               return (
                 <tr key={item.maTiepNhan}>
@@ -231,12 +237,20 @@ export const ReceptionTable: React.FC<ReceptionTableProps> = ({
                           icon: 'visibility',
                           onClick: () => onViewDetail(item),
                         },
-                        !hasOrder && onCreateRepairOrder
+                        !hasOrder && !isTerminalStatus && onCreateRepairOrder
                           ? {
                               label: 'Tạo lệnh sửa chữa',
                               icon: 'construction',
                               variant: 'primary',
                               onClick: () => onCreateRepairOrder(item),
+                            }
+                          : false,
+                        !hasOrder && !isTerminalStatus && onCancelReception
+                          ? {
+                              label: 'Hủy tiếp nhận',
+                              icon: 'cancel',
+                              variant: 'danger',
+                              onClick: () => onCancelReception(item),
                             }
                           : false,
                       ]}

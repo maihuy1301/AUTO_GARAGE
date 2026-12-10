@@ -20,6 +20,7 @@ import '../features/vehicles/data/vehicle_service.dart';
 import '../features/invoices/data/invoice_service.dart';
 import '../features/invoices/data/payment_service.dart';
 import '../features/customer/data/profile_service.dart';
+import '../features/maintenance_reminders/data/maintenance_reminder_service.dart';
 import 'app.dart';
 import '../features/repair_history/data/repair_history_service.dart';
 import '../features/support_chat/data/support_chat_service.dart';
@@ -93,6 +94,9 @@ Future<void> bootstrap() async {
         Provider<InvoiceGateway>(create: (_) => InvoiceService(apiClient)),
         Provider<PaymentGateway>(create: (_) => PaymentService(apiClient)),
         Provider<ProfileGateway>(create: (_) => ProfileService(apiClient)),
+        Provider<MaintenanceReminderGateway>(
+          create: (_) => MaintenanceReminderService(apiClient),
+        ),
       ],
       child: const GarageApp(),
     ),

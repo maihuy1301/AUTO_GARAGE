@@ -48,6 +48,16 @@ export const receptionService = {
   },
 
   /**
+   * Hủy phiếu tiếp nhận (và lịch hẹn liên kết nếu có)
+   */
+  cancelReception: async (id: number): Promise<ReceptionResponse> => {
+    const response = await apiClient.patch<ApiResponse<ReceptionResponse>>(
+      `${API_ENDPOINTS.RECEPTIONS}/${id}/cancel`
+    );
+    return response.data.data;
+  },
+
+  /**
    * Tạo phiếu sửa chữa từ phiếu tiếp nhận
    */
   createRepairOrder: async (data: {

@@ -13,6 +13,8 @@ public class PartResponse {
     private String donViTinh;
     private BigDecimal giaNhap;
     private BigDecimal giaBan;
+    private Integer chuKyBaoDuongNgay = 0;
+    private Integer chuKyBaoDuongKm = 0;
     private Boolean trangThai;
 
     public PartResponse() {}
@@ -45,6 +47,12 @@ public class PartResponse {
 
     public BigDecimal getGiaBan() { return giaBan; }
     public void setGiaBan(BigDecimal giaBan) { this.giaBan = giaBan; }
+
+    public Integer getChuKyBaoDuongNgay() { return chuKyBaoDuongNgay; }
+    public void setChuKyBaoDuongNgay(Integer chuKyBaoDuongNgay) { this.chuKyBaoDuongNgay = chuKyBaoDuongNgay != null ? chuKyBaoDuongNgay : 0; }
+
+    public Integer getChuKyBaoDuongKm() { return chuKyBaoDuongKm; }
+    public void setChuKyBaoDuongKm(Integer chuKyBaoDuongKm) { this.chuKyBaoDuongKm = chuKyBaoDuongKm != null ? chuKyBaoDuongKm : 0; }
 
     public Boolean getTrangThai() { return trangThai; }
     public void setTrangThai(Boolean trangThai) { this.trangThai = trangThai; }

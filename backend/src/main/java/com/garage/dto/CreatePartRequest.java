@@ -1,6 +1,7 @@
 package com.garage.dto;
 
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
@@ -23,6 +24,12 @@ public class CreatePartRequest {
 
     @DecimalMin(value = "0.0", inclusive = true, message = "Giá bán không được âm")
     private BigDecimal giaBan;
+
+    @Min(value = 0, message = "Chu kỳ bảo dưỡng (ngày) không được âm")
+    private Integer chuKyBaoDuongNgay;
+
+    @Min(value = 0, message = "Chu kỳ bảo dưỡng (km) không được âm")
+    private Integer chuKyBaoDuongKm;
 
     public CreatePartRequest() {}
 
@@ -64,5 +71,21 @@ public class CreatePartRequest {
 
     public void setGiaBan(BigDecimal giaBan) {
         this.giaBan = giaBan;
+    }
+
+    public Integer getChuKyBaoDuongNgay() {
+        return chuKyBaoDuongNgay;
+    }
+
+    public void setChuKyBaoDuongNgay(Integer chuKyBaoDuongNgay) {
+        this.chuKyBaoDuongNgay = chuKyBaoDuongNgay;
+    }
+
+    public Integer getChuKyBaoDuongKm() {
+        return chuKyBaoDuongKm;
+    }
+
+    public void setChuKyBaoDuongKm(Integer chuKyBaoDuongKm) {
+        this.chuKyBaoDuongKm = chuKyBaoDuongKm;
     }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -214,10 +215,14 @@ class _NotificationsPageState extends State<NotificationsPage>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Icon(
-                              item.isRead
+                              item.isMaintenanceReminder
+                                  ? Icons.event_repeat_rounded
+                                  : item.isRead
                                   ? Icons.notifications_none
                                   : Icons.notifications_active,
-                              color: AppColors.primary,
+                              color: item.isMaintenanceReminder
+                                  ? AppColors.secondary
+                                  : AppColors.primary,
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -237,17 +242,39 @@ class _NotificationsPageState extends State<NotificationsPage>
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
-                        if (item.isRead)
-                          const Text('Đã đọc')
-                        else
-                          TextButton(
-                            onPressed: _busy
-                                ? null
-                                : () => _run(
-                                    mutation: () => _gateway.markRead(item.id),
-                                  ),
-                            child: const Text('Đánh dấu đã đọc'),
-                          ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (item.isMaintenanceReminder)
+                              FilledButton.tonalIcon(
+                                onPressed: () {
+                                  final path = item.referenceId != null
+                                      ? '/account/maintenance-reminders?vehicleId=${item.referenceId}'
+                                      : '/account/maintenance-reminders';
+                                  context.push(path);
+                                },
+                                icon: const Icon(
+                                  Icons.event_repeat_rounded,
+                                  size: 18,
+                                ),
+                                label: const Text('Xem lịch bảo dưỡng'),
+                              ),
+                            if (item.isRead)
+                              const Text('Đã đọc')
+                            else
+                              TextButton(
+                                onPressed: _busy
+                                    ? null
+                                    : () => _run(
+                                        mutation: () =>
+                                            _gateway.markRead(item.id),
+                                      ),
+                                child: const Text('Đánh dấu đã đọc'),
+                              ),
+                          ],
+                        ),
                       ],
                     ),
                   ),

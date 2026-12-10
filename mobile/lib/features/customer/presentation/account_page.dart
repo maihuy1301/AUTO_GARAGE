@@ -68,6 +68,12 @@ class AccountPage extends StatelessWidget {
             onTap: () => context.push('/vehicles'),
           ),
           _AccountTile(
+            icon: Icons.event_repeat_rounded,
+            title: 'Lịch bảo dưỡng',
+            subtitle: 'Theo dõi mốc bảo dưỡng định kỳ theo ngày và số km',
+            onTap: () => context.push('/account/maintenance-reminders'),
+          ),
+          _AccountTile(
             icon: Icons.history_rounded,
             title: 'Lịch sử sửa chữa',
             subtitle: 'Xem các lần sửa chữa và bảo dưỡng',

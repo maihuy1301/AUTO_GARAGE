@@ -32,6 +32,7 @@ public class VehicleService {
     private final NguoiDungRepository nguoiDungRepository;
     private final HangXeRepository hangXeRepository;
     private final ModelXeRepository modelXeRepository;
+    private MaintenanceReminderService maintenanceReminderService;
 
     public VehicleService(XeRepository xeRepository,
                           KhachHangRepository khachHangRepository,
@@ -43,6 +44,11 @@ public class VehicleService {
         this.nguoiDungRepository = nguoiDungRepository;
         this.hangXeRepository = hangXeRepository;
         this.modelXeRepository = modelXeRepository;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setMaintenanceReminderService(MaintenanceReminderService maintenanceReminderService) {
+        this.maintenanceReminderService = maintenanceReminderService;
     }
 
     // =========================================================
@@ -194,6 +200,13 @@ public class VehicleService {
 
         applyVehicleUpdate(xe, request);
         Xe updated = xeRepository.save(xe);
+        if (maintenanceReminderService != null) {
+            if (Boolean.FALSE.equals(updated.getTrangThai())) {
+                maintenanceReminderService.onVehicleDeactivated(updated.getMaXe());
+            } else {
+                maintenanceReminderService.onVehicleOdometerUpdated(updated);
+            }
+        }
         return mapToVehicleResponse(updated);
     }
 

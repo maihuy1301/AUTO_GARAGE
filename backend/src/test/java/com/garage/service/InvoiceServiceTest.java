@@ -678,4 +678,58 @@ class InvoiceServiceTest {
         assertThat(res).isNotNull();
         assertThat(res.getMaHoaDon()).isEqualTo(701);
     }
+
+    @Test
+    void createInvoice_excludesCancelledServiceAndItsLinkedParts() {
+        stubStaffAuth();
+        repairSvc1.setTrangThai("HUY");
+        repairSvc2.setTrangThai("HOAN_TAT");
+
+        // repairPart1 & repairPart2 in setUp are linked to repairSvc1 (cancelled); add one standalone active part
+        PhieuSuaChuaPhuTung activePart = new PhieuSuaChuaPhuTung();
+        activePart.setMaChiTiet(99);
+        activePart.setPhieuSuaChua(order1);
+        activePart.setPhuTung(part2);
+        activePart.setDichVuChiTiet(repairSvc2);
+        activePart.setSoLuong(1);
+        activePart.setDonGia(new BigDecimal("80000.00"));
+
+        when(phieuSuaChuaRepository.findById(601)).thenReturn(Optional.of(order1));
+        when(phieuSuaChuaRepository.findByChiNhanhMaChiNhanh(1)).thenReturn(List.of(order1));
+        when(hoaDonRepository.existsByPhieuSuaChuaMaPhieuSuaChua(601)).thenReturn(false);
+        when(phieuSuaChuaDichVuRepository.findByPhieuSuaChuaMaPhieuSuaChua(601)).thenReturn(List.of(repairSvc1, repairSvc2));
+        when(phieuSuaChuaPhuTungRepository.findByPhieuSuaChuaMaPhieuSuaChua(601)).thenReturn(List.of(repairPart1, repairPart2, activePart));
+
+        GiaoDichKho gdActive = new GiaoDichKho();
+        gdActive.setPhuTung(part2);
+        gdActive.setLoaiGiaoDich("XUAT_SUA_CHUA");
+        gdActive.setSoLuong(1);
+        when(giaoDichKhoRepository.findByPhieuSuaChuaMaPhieuSuaChua(601)).thenReturn(List.of(gdActive));
+
+        when(hoaDonRepository.save(any(HoaDon.class))).thenAnswer(inv -> {
+            HoaDon saved = inv.getArgument(0);
+            saved.setMaHoaDon(709);
+            return saved;
+        });
+        when(hoaDonDichVuRepository.save(any(HoaDonDichVu.class))).thenAnswer(inv -> {
+            HoaDonDichVu saved = inv.getArgument(0);
+            saved.setMaChiTiet(19);
+            return saved;
+        });
+        when(hoaDonPhuTungRepository.save(any(HoaDonPhuTung.class))).thenAnswer(inv -> {
+            HoaDonPhuTung saved = inv.getArgument(0);
+            saved.setMaChiTiet(29);
+            return saved;
+        });
+
+        InvoiceResponse res = invoiceService.createInvoice(601, new CreateInvoiceRequest());
+
+        // Only repairSvc2 (200,000) + activePart (80,000) = 280,000; cancelled repairSvc1 (300,000) + its parts excluded
+        assertThat(res.getServices()).hasSize(1);
+        assertThat(res.getParts()).hasSize(1);
+        assertThat(res.getTongTien()).isEqualByComparingTo(new BigDecimal("280000.00"));
+        assertThat(res.getThanhTien()).isEqualByComparingTo(new BigDecimal("280000.00"));
+        verify(hoaDonDichVuRepository, times(1)).save(any(HoaDonDichVu.class));
+        verify(hoaDonPhuTungRepository, times(1)).save(any(HoaDonPhuTung.class));
+    }
 }

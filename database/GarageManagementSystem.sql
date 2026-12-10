@@ -129,6 +129,8 @@ CREATE TABLE DichVu (
     MoTa NVARCHAR(500),
     DonGia DECIMAL(18,2) NOT NULL,
     ThoiGianDuKien INT, --tính bằng giờ
+    ChuKyBaoDuongNgay INT NOT NULL DEFAULT 0,
+    ChuKyBaoDuongKm INT NOT NULL DEFAULT 0,
     TrangThai BIT DEFAULT 1,
     FOREIGN KEY (MaLoaiDichVu) REFERENCES LoaiDichVu(MaLoaiDichVu)
 );
@@ -240,6 +242,8 @@ CREATE TABLE PhuTung (
     DonViTinh NVARCHAR(30),
     GiaNhap DECIMAL(18,2),
     GiaBan DECIMAL(18,2),
+    ChuKyBaoDuongNgay INT NOT NULL DEFAULT 0,
+    ChuKyBaoDuongKm INT NOT NULL DEFAULT 0,
     TrangThai BIT DEFAULT 1
 );
 CREATE TABLE PhieuSuaChua_PhuTung (
@@ -354,15 +358,26 @@ CREATE TABLE NhacBaoDuong (
     MaNhac INT IDENTITY(1,1) PRIMARY KEY,
     MaXe INT NOT NULL,
     MaDichVu INT NULL,
+    MaPhuTung INT NULL,
     MaPhieuSuaChua INT NULL,
+    MaChiNhanh INT NULL,
+    MaDatLich INT NULL,
+    TenHangMuc NVARCHAR(200) NULL,
     NgayDuKien DATE,
     KmDuKien INT,
     TrangThai VARCHAR(30) DEFAULT 'CHO_NHAC',
     DaGuiThongBao BIT DEFAULT 0,
+    NgayTao DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    NgayGuiThongBao DATETIME2 NULL,
     FOREIGN KEY (MaXe) REFERENCES Xe(MaXe),
     FOREIGN KEY (MaDichVu) REFERENCES DichVu(MaDichVu),
-    FOREIGN KEY (MaPhieuSuaChua) REFERENCES PhieuSuaChua(MaPhieuSuaChua)
+    FOREIGN KEY (MaPhuTung) REFERENCES PhuTung(MaPhuTung),
+    FOREIGN KEY (MaPhieuSuaChua) REFERENCES PhieuSuaChua(MaPhieuSuaChua),
+    FOREIGN KEY (MaChiNhanh) REFERENCES ChiNhanh(MaChiNhanh),
+    FOREIGN KEY (MaDatLich) REFERENCES DatLich(MaDatLich)
 );
+CREATE INDEX IX_NhacBaoDuong_Xe_TrangThai ON NhacBaoDuong(MaXe, TrangThai);
+CREATE INDEX IX_NhacBaoDuong_QuetNhac ON NhacBaoDuong(TrangThai, DaGuiThongBao, NgayDuKien);
 
 
 CREATE TABLE ThongBao (
@@ -419,18 +434,6 @@ CREATE TABLE TinNhan (
     FOREIGN KEY (MaCuocHoiThoai) REFERENCES CuocHoiThoai(MaCuocHoiThoai),
     FOREIGN KEY (MaNguoiGui) REFERENCES NguoiDung(MaNguoiDung)
 );
-
---XÓA CÁC BẢNG LIÊN QUAN ĐỂ DỄ TEST LẠI
-Delete from HoaDon_PhuTung
-Delete from HoaDon_DichVu
-Delete from HoaDon
-Delete from PhieuSuaChua_PhuTung
-Delete from PhieuSuaChua_DichVu
-Delete from PhanCong
-Delete from PhieuSuaChua
-Delete from PhieuTiepNhan
-Delete from DatLich_DichVu
-Delete from DatLich
 
 -- SePay payment sessions (approved 2026-09-30).
 -- Additive migration approved on 2026-09-30.

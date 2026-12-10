@@ -164,8 +164,15 @@ export const RepairOrderDetailModal: React.FC<RepairOrderDetailModalProps> = ({
     }
   };
 
-  const totalServices = items.reduce((sum, item) => sum + (Number(item.thanhTien) || 0), 0);
-  const totalParts = parts.reduce((sum, part) => sum + (Number(part.thanhTien) || 0), 0);
+  const cancelledServiceIds = new Set(
+    items.filter((item) => item.trangThai === 'HUY').map((item) => item.maChiTiet)
+  );
+  const totalServices = items
+    .filter((item) => item.trangThai !== 'HUY')
+    .reduce((sum, item) => sum + (Number(item.thanhTien) || 0), 0);
+  const totalParts = parts
+    .filter((part) => !(part.maDichVuChiTiet && cancelledServiceIds.has(part.maDichVuChiTiet)))
+    .reduce((sum, part) => sum + (Number(part.thanhTien) || 0), 0);
   const totalCost = totalServices + totalParts;
   const statusTone = RepairOrderStatusTone[repairOrder.trangThai] || 'primary';
 
@@ -604,18 +611,35 @@ export const RepairOrderDetailModal: React.FC<RepairOrderDetailModalProps> = ({
                               </tr>
                             </thead>
                             <tbody>
-                              {items.map((item, idx) => (
-                                <tr key={item.maChiTiet || idx}>
-                                  <td style={{ textAlign: 'center' }}>{idx + 1}</td>
-                                  <td><strong>{item.tenDichVu}</strong></td>
-                                  <td style={{ color: 'var(--color-outline)' }}>{item.tenLoaiDichVu || '—'}</td>
-                                  <td style={{ textAlign: 'center' }}>{item.soLuong}</td>
-                                  <td style={{ textAlign: 'right' }}>{Number(item.donGia).toLocaleString('vi-VN')} đ</td>
-                                  <td style={{ textAlign: 'right', fontWeight: 600 }}>
-                                    {Number(item.thanhTien).toLocaleString('vi-VN')} đ
-                                  </td>
-                                </tr>
-                              ))}
+                              {items.map((item, idx) => {
+                                const isCancelled = item.trangThai === 'HUY';
+                                return (
+                                  <tr
+                                    key={item.maChiTiet || idx}
+                                    style={isCancelled ? { opacity: 0.6, backgroundColor: '#fef2f2' } : undefined}
+                                  >
+                                    <td style={{ textAlign: 'center' }}>{idx + 1}</td>
+                                    <td>
+                                      <strong style={isCancelled ? { textDecoration: 'line-through' } : undefined}>
+                                        {item.tenDichVu}
+                                      </strong>
+                                      {isCancelled && (
+                                        <span className="status-badge danger" style={{ marginLeft: '8px', fontSize: '0.7rem' }}>
+                                          Đã hủy (không tính phí)
+                                        </span>
+                                      )}
+                                    </td>
+                                    <td style={{ color: 'var(--color-outline)' }}>{item.tenLoaiDichVu || '—'}</td>
+                                    <td style={{ textAlign: 'center' }}>{item.soLuong}</td>
+                                    <td style={{ textAlign: 'right', textDecoration: isCancelled ? 'line-through' : undefined }}>
+                                      {Number(item.donGia).toLocaleString('vi-VN')} đ
+                                    </td>
+                                    <td style={{ textAlign: 'right', fontWeight: 600, textDecoration: isCancelled ? 'line-through' : undefined }}>
+                                      {isCancelled ? '0 đ' : `${Number(item.thanhTien).toLocaleString('vi-VN')} đ`}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
                             </tbody>
                           </table>
                         </div>
@@ -668,19 +692,36 @@ export const RepairOrderDetailModal: React.FC<RepairOrderDetailModalProps> = ({
                               </tr>
                             </thead>
                             <tbody>
-                              {parts.map((part, idx) => (
-                                <tr key={part.maChiTiet || idx}>
-                                  <td style={{ textAlign: 'center' }}>{idx + 1}</td>
-                                  <td><code>{part.maPhuTungCode || `#${part.maPhuTung}`}</code></td>
-                                  <td><strong>{part.tenPhuTung}</strong></td>
-                                  <td>{part.donViTinh || 'Cái'}</td>
-                                  <td style={{ textAlign: 'center' }}>{part.soLuong}</td>
-                                  <td style={{ textAlign: 'right' }}>{Number(part.donGia).toLocaleString('vi-VN')} đ</td>
-                                  <td style={{ textAlign: 'right', fontWeight: 600 }}>
-                                    {Number(part.thanhTien).toLocaleString('vi-VN')} đ
-                                  </td>
-                                </tr>
-                              ))}
+                              {parts.map((part, idx) => {
+                                const isExcluded = Boolean(part.maDichVuChiTiet && cancelledServiceIds.has(part.maDichVuChiTiet));
+                                return (
+                                  <tr
+                                    key={part.maChiTiet || idx}
+                                    style={isExcluded ? { opacity: 0.6, backgroundColor: '#fef2f2' } : undefined}
+                                  >
+                                    <td style={{ textAlign: 'center' }}>{idx + 1}</td>
+                                    <td><code>{part.maPhuTungCode || `#${part.maPhuTung}`}</code></td>
+                                    <td>
+                                      <strong style={isExcluded ? { textDecoration: 'line-through' } : undefined}>
+                                        {part.tenPhuTung}
+                                      </strong>
+                                      {isExcluded && (
+                                        <span className="status-badge danger" style={{ marginLeft: '8px', fontSize: '0.7rem' }}>
+                                          Thuộc dịch vụ đã hủy
+                                        </span>
+                                      )}
+                                    </td>
+                                    <td>{part.donViTinh || 'Cái'}</td>
+                                    <td style={{ textAlign: 'center' }}>{part.soLuong}</td>
+                                    <td style={{ textAlign: 'right', textDecoration: isExcluded ? 'line-through' : undefined }}>
+                                      {Number(part.donGia).toLocaleString('vi-VN')} đ
+                                    </td>
+                                    <td style={{ textAlign: 'right', fontWeight: 600, textDecoration: isExcluded ? 'line-through' : undefined }}>
+                                      {isExcluded ? '0 đ' : `${Number(part.thanhTien).toLocaleString('vi-VN')} đ`}
+                                    </td>
+                                  </tr>
+                                );
+                              })}
                             </tbody>
                           </table>
                         </div>

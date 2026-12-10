@@ -38,8 +38,6 @@ $files = @(
     'backend/src/test/java/com/garage/service/VehicleServiceTest.java'
     'backend/src/test/java/com/garage/dto/VehicleIdentityValidationTest.java'
     'database/GarageManagementSystem.sql'
-    'database/migrations/20261113__vehicle_manual_description.sql'
-    'database/apply-vehicle-manual-migration.ps1'
     'frontend/src/features/vehicles/components/VehicleFormModal.tsx'
     'frontend/src/types/vehicle.types.ts'
     'scripts/prepare-v8-commit.ps1'

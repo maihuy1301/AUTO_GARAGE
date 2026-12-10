@@ -57,6 +57,12 @@ const ALL_NAV_ITEMS: NavItemConfig[] = [
     roles: ['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_FRONT_DESK'],
   },
   {
+    label: 'Nhắc bảo dưỡng',
+    path: '/app/maintenance-reminders',
+    icon: 'event_repeat',
+    roles: ['ROLE_ADMIN', 'ROLE_MANAGER', 'ROLE_FRONT_DESK'],
+  },
+  {
     label: 'Tiếp nhận xe và tạo lệnh sửa chữa ',
     path: '/app/reception',
     icon: 'car_repair',
@@ -131,8 +137,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = false, onClose }) => 
       <div className="sidebar-header">
         <div className="sidebar-logo">AC</div>
         <div>
-          <div className="sidebar-brand-title">AutoCare Admin</div>
-          <div className="sidebar-brand-subtitle">Multi-Branch Console</div>
+          <div className="sidebar-brand-title">AutoCare</div>
         </div>
       </div>
 

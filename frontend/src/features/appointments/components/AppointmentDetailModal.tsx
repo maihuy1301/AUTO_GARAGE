@@ -88,7 +88,10 @@ export const AppointmentDetailModal: React.FC<AppointmentDetailModalProps> = ({
       : '';
 
   const isCancellable =
-    canCancel && (currentAppointment.trangThai === 'CHO_XAC_NHAN' || currentAppointment.trangThai === 'DA_XAC_NHAN');
+    canCancel &&
+    (currentAppointment.trangThai === 'CHO_XAC_NHAN' ||
+      currentAppointment.trangThai === 'DA_XAC_NHAN' ||
+      (canManageStatus && currentAppointment.trangThai === 'DA_TIEP_NHAN'));
 
   const isConfirmable =
     canManageStatus && currentAppointment.trangThai === 'CHO_XAC_NHAN' && Boolean(onConfirm);

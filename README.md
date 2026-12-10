@@ -141,7 +141,7 @@ Dữ liệu seed mẫu đã tạo sẵn các tài khoản tương ứng với c�
 
 Admin quản lý tọa độ tại form Thêm/Sửa chi nhánh. Có thể nhập vĩ độ, kinh độ hoặc lấy GPS khi đang ở garage, sau đó mở ghim Google Maps để kiểm tra.
 Khi địa chỉ đổi, cần xác nhận ghim cũ còn đúng hoặc cập nhật/xóa tọa độ. Màn hình **Tìm gara gần tôi** tải lại tọa độ trước khi mở Maps. Dùng **Xem ghim** trên mobile để đối chiếu cùng điểm với **Xem ghim Google Maps** trên web.
-Với database đã có, chạy `powershell -File database/apply-branch-coordinates.ps1` trước khi khởi động backend phiên bản mới.
+Schema tọa độ chi nhánh (`ViDo`, `KinhDo`) đã được gộp sẵn trong `database/GarageManagementSystem.sql` và dữ liệu mẫu `database/seed/`; khi khởi tạo mới bằng `docker compose down -v && docker compose up -d --build`, hệ thống sẽ tự áp dụng đầy đủ.
 
 | Dịch vụ | Nền tảng | Port | URL / Kết nối |
 |---|---|---|---|

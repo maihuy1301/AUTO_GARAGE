@@ -92,7 +92,10 @@ export const AppointmentTable: React.FC<AppointmentTableProps> = ({
               const statusLabel = AppointmentStatusLabels[item.trangThai] || item.trangThai;
 
               const isCancellable =
-                canCancel && (item.trangThai === 'CHO_XAC_NHAN' || item.trangThai === 'DA_XAC_NHAN');
+                canCancel &&
+                (item.trangThai === 'CHO_XAC_NHAN' ||
+                  item.trangThai === 'DA_XAC_NHAN' ||
+                  (canManageStatus && item.trangThai === 'DA_TIEP_NHAN'));
               const isConfirmable =
                 canManageStatus && item.trangThai === 'CHO_XAC_NHAN' && Boolean(onConfirm);
               const isReceivable =
@@ -275,7 +278,7 @@ export const AppointmentTable: React.FC<AppointmentTableProps> = ({
                           : false,
                         isCancellable
                           ? {
-                              label: 'Hủy lịch hẹn',
+                              label: item.trangThai === 'DA_TIEP_NHAN' ? 'Hủy lịch đã tiếp nhận' : 'Hủy lịch hẹn',
                               icon: 'cancel',
                               variant: 'danger',
                               onClick: () => onCancel(item),

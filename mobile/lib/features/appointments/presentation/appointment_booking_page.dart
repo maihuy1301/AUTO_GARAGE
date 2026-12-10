@@ -15,6 +15,7 @@ class AppointmentBookingPage extends StatefulWidget {
     this.vehicleGateway,
     this.initialVehicleId,
     this.initialBranchId,
+    this.initialServiceIds = const [],
     this.confirmBeforeSubmit = false,
     this.onBooked,
   });
@@ -23,6 +24,7 @@ class AppointmentBookingPage extends StatefulWidget {
   final VehicleGateway? vehicleGateway;
   final int? initialVehicleId;
   final int? initialBranchId;
+  final List<int> initialServiceIds;
   final bool confirmBeforeSubmit;
   final ValueChanged<AppointmentBookingResult>? onBooked;
 
@@ -50,6 +52,7 @@ class _AppointmentBookingPageState extends State<AppointmentBookingPage> {
   AppointmentBookingResult? _result;
   final Set<int> _cancellingIds = {};
   Set<int> _selectedServiceIds = {};
+  bool _appliedInitialServices = false;
   int _selectedView = 0;
   int? _vehicleId;
   int? _branchId;
@@ -103,6 +106,16 @@ class _AppointmentBookingPageState extends State<AppointmentBookingPage> {
             : options.branches.length == 1
             ? options.branches.first.id
             : null;
+        if (!_appliedInitialServices && widget.initialServiceIds.isNotEmpty) {
+          final availableIds = options.services.map((s) => s.id).toSet();
+          final matched = widget.initialServiceIds
+              .where(availableIds.contains)
+              .toSet();
+          if (matched.isNotEmpty) {
+            _selectedServiceIds = matched;
+          }
+          _appliedInitialServices = true;
+        }
       });
     } on AppointmentException catch (error) {
       if (mounted) setState(() => _loadError = error.message);

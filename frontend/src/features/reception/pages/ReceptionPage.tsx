@@ -80,9 +80,11 @@ export const ReceptionPage: React.FC = () => {
     fetchData();
   }, [fetchData]);
 
-  // Set các maTiepNhan đã có Phiếu sửa chữa
+  // Set các maTiepNhan đang có Phiếu sửa chữa hoạt động (không tính phiếu đã HUY)
   const repairOrderSlipIds = useMemo(() => {
-    return new Set(repairOrders.map((ro) => ro.maTiepNhan));
+    return new Set(
+      repairOrders.filter((ro) => ro.trangThai !== 'HUY').map((ro) => ro.maTiepNhan)
+    );
   }, [repairOrders]);
 
   // Lọc dữ liệu
@@ -180,6 +182,29 @@ export const ReceptionPage: React.FC = () => {
   const handleCreateRepairOrderSuccess = (ro: RepairOrderResponse) => {
     setSuccessToast(`Tạo phiếu sửa chữa #${ro.maPhieuSuaChua} thành công!`);
     fetchData();
+  };
+
+  const handleCancelReception = async (rec: ReceptionResponse) => {
+    const confirmed = window.confirm(
+      `Bạn có chắc muốn hủy phiếu tiếp nhận #${rec.maTiepNhan} (xe ${rec.bienSoXe})?${
+        rec.maDatLich ? ` Lịch hẹn liên kết #${rec.maDatLich} cũng sẽ chuyển sang Đã hủy.` : ''
+      }`
+    );
+    if (!confirmed) return;
+
+    try {
+      setError(null);
+      await receptionService.cancelReception(rec.maTiepNhan);
+      setIsDetailOpen(false);
+      setSuccessToast(`Đã hủy phiếu tiếp nhận #${rec.maTiepNhan} thành công.`);
+      await fetchData();
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.message ||
+        err?.message ||
+        'Không thể hủy phiếu tiếp nhận. Vui lòng thử lại.';
+      setError(msg);
+    }
   };
 
   return (
@@ -407,6 +432,7 @@ export const ReceptionPage: React.FC = () => {
         repairOrderSlipIds={repairOrderSlipIds}
         onViewDetail={handleOpenDetail}
         onCreateRepairOrder={handleOpenCreateRepairOrder}
+        onCancelReception={handleCancelReception}
       />
 
       {/* Modals */}
@@ -421,6 +447,7 @@ export const ReceptionPage: React.FC = () => {
           void fetchData();
         }}
         onCreateRepairOrder={handleOpenCreateRepairOrder}
+        onCancelReception={handleCancelReception}
       />
 
       <CheckInModal

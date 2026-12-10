@@ -24,4 +24,4 @@ Các tệp thông báo bản quyền AutoVision cũ được giữ để truy v�
 
 Từ root repository, chạy `./mobile/scripts/stage_autovision.ps1` để kiểm tra đủ model, nhãn và manifest V8. Cần build/cài lại app khi đổi asset model; hot reload không bảo đảm nạp trọng số mới.
 
-Nếu dùng database cũ, chạy `./database/apply-vehicle-manual-migration.ps1` khi SQL Server đang hoạt động, trước khi khởi động backend mới. Migration chỉ thêm hai cột nullable `HangXeNhapTay`, `DongXeNhapTay` nếu chưa có; giữ dữ liệu xe hiện tại. Database mới tạo từ schema đi cùng code đã có hai cột này.
+Hai cột nullable `HangXeNhapTay`, `DongXeNhapTay` của bảng `Xe` đã được gộp sẵn trong `database/GarageManagementSystem.sql`. Khi khởi tạo mới bằng `docker compose down -v && docker compose up -d --build`, schema sẽ tự có đủ hai cột này.

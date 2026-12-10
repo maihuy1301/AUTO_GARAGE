@@ -12,6 +12,8 @@ export const downloadPartCatalogTemplate = () => {
       'Đơn vị tính': 'Cái',
       'Giá nhập (VNĐ)': 150000,
       'Giá bán (VNĐ)': 220000,
+      'Chu kỳ BD (ngày)': 365,
+      'Chu kỳ BD (km)': 40000,
     },
     {
       'Mã phụ tùng (*)': 'LOC-NHOT-TOY-01',
@@ -19,6 +21,8 @@ export const downloadPartCatalogTemplate = () => {
       'Đơn vị tính': 'Cái',
       'Giá nhập (VNĐ)': 85000,
       'Giá bán (VNĐ)': 130000,
+      'Chu kỳ BD (ngày)': 180,
+      'Chu kỳ BD (km)': 10000,
     },
     {
       'Mã phụ tùng (*)': 'DAU-CASTROL-5W30',
@@ -26,6 +30,8 @@ export const downloadPartCatalogTemplate = () => {
       'Đơn vị tính': 'Can',
       'Giá nhập (VNĐ)': 450000,
       'Giá bán (VNĐ)': 650000,
+      'Chu kỳ BD (ngày)': 180,
+      'Chu kỳ BD (km)': 5000,
     },
   ];
 
@@ -38,6 +44,8 @@ export const downloadPartCatalogTemplate = () => {
     { wch: 14 }, // ĐVT
     { wch: 16 }, // Giá nhập
     { wch: 16 }, // Giá bán
+    { wch: 18 }, // Chu kỳ BD (ngày)
+    { wch: 16 }, // Chu kỳ BD (km)
   ];
 
   const wb = XLSX.utils.book_new();

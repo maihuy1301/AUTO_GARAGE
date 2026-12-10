@@ -25,6 +25,8 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
   const [moTa, setMoTa] = useState<string>('');
   const [donGia, setDonGia] = useState<number>(0);
   const [thoiGianDuKien, setThoiGianDuKien] = useState<number>(30);
+  const [chuKyBaoDuongNgay, setChuKyBaoDuongNgay] = useState<number>(0);
+  const [chuKyBaoDuongKm, setChuKyBaoDuongKm] = useState<number>(0);
   const [defaultParts, setDefaultParts] = useState<ServicePartItemRequest[]>([]);
 
   const [availableParts, setAvailableParts] = useState<PartResponse[]>([]);
@@ -42,6 +44,8 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
         setMoTa(service.moTa || '');
         setDonGia(service.donGia);
         setThoiGianDuKien(service.thoiGianDuKien || 30);
+        setChuKyBaoDuongNgay(service.chuKyBaoDuongNgay || 0);
+        setChuKyBaoDuongKm(service.chuKyBaoDuongKm || 0);
         const existingParts = service.parts || service.defaultParts || [];
         setDefaultParts(
           existingParts.map((dp) => ({
@@ -55,6 +59,8 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
         setMoTa('');
         setDonGia(100000);
         setThoiGianDuKien(30);
+        setChuKyBaoDuongNgay(0);
+        setChuKyBaoDuongKm(0);
         setDefaultParts([]);
       }
       setError(null);
@@ -109,6 +115,8 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
         moTa: moTa.trim(),
         donGia,
         thoiGianDuKien,
+        chuKyBaoDuongNgay: Math.max(0, chuKyBaoDuongNgay || 0),
+        chuKyBaoDuongKm: Math.max(0, chuKyBaoDuongKm || 0),
         defaultParts,
       };
 
@@ -276,6 +284,39 @@ export const ServiceModal: React.FC<ServiceModalProps> = ({
                   placeholder="30"
                   value={thoiGianDuKien}
                   onChange={(e) => setThoiGianDuKien(Number(e.target.value))}
+                  style={{ fontSize: '0.85rem' }}
+                />
+              </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>
+                  Chu kỳ nhắc bảo dưỡng (ngày)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="30"
+                  className="form-control"
+                  placeholder="0 = không nhắc"
+                  value={chuKyBaoDuongNgay}
+                  onChange={(e) => setChuKyBaoDuongNgay(Math.max(0, Number(e.target.value)))}
+                  style={{ fontSize: '0.85rem' }}
+                />
+              </div>
+              <div className="form-group" style={{ margin: 0 }}>
+                <label style={{ fontSize: '0.8rem', fontWeight: 600, color: '#475569' }}>
+                  Chu kỳ nhắc bảo dưỡng (km)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  step="1000"
+                  className="form-control"
+                  placeholder="0 = không giới hạn km"
+                  value={chuKyBaoDuongKm}
+                  onChange={(e) => setChuKyBaoDuongKm(Math.max(0, Number(e.target.value)))}
                   style={{ fontSize: '0.85rem' }}
                 />
               </div>

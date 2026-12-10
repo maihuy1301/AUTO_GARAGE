@@ -5,6 +5,8 @@ export interface PartResponse {
   donViTinh?: string;
   giaNhap?: number;
   giaBan?: number;
+  chuKyBaoDuongNgay?: number;
+  chuKyBaoDuongKm?: number;
   trangThai: boolean;
 }
 
@@ -14,6 +16,8 @@ export interface CreatePartRequest {
   donViTinh?: string;
   giaNhap?: number;
   giaBan?: number;
+  chuKyBaoDuongNgay?: number;
+  chuKyBaoDuongKm?: number;
 }
 
 export interface UpdatePartRequest {
@@ -21,6 +25,8 @@ export interface UpdatePartRequest {
   donViTinh?: string;
   giaNhap?: number;
   giaBan?: number;
+  chuKyBaoDuongNgay?: number;
+  chuKyBaoDuongKm?: number;
 }
 
 export interface InventoryResponse {

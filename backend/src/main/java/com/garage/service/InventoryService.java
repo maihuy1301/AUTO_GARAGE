@@ -83,6 +83,8 @@ public class InventoryService {
         part.setDonViTinh(request.getDonViTinh());
         part.setGiaNhap(request.getGiaNhap());
         part.setGiaBan(request.getGiaBan());
+        part.setChuKyBaoDuongNgay(request.getChuKyBaoDuongNgay() != null ? request.getChuKyBaoDuongNgay() : 0);
+        part.setChuKyBaoDuongKm(request.getChuKyBaoDuongKm() != null ? request.getChuKyBaoDuongKm() : 0);
         part.setTrangThai(true);
 
         PhuTung saved = phuTungRepository.save(part);
@@ -136,6 +138,8 @@ public class InventoryService {
             part.setDonViTinh(item.getDonViTinh());
             part.setGiaNhap(item.getGiaNhap());
             part.setGiaBan(item.getGiaBan());
+            part.setChuKyBaoDuongNgay(item.getChuKyBaoDuongNgay() != null ? item.getChuKyBaoDuongNgay() : 0);
+            part.setChuKyBaoDuongKm(item.getChuKyBaoDuongKm() != null ? item.getChuKyBaoDuongKm() : 0);
             part.setTrangThai(true);
 
             PhuTung saved = phuTungRepository.save(part);
@@ -164,6 +168,12 @@ public class InventoryService {
         part.setDonViTinh(request.getDonViTinh());
         part.setGiaNhap(request.getGiaNhap());
         part.setGiaBan(request.getGiaBan());
+        if (request.getChuKyBaoDuongNgay() != null) {
+            part.setChuKyBaoDuongNgay(request.getChuKyBaoDuongNgay());
+        }
+        if (request.getChuKyBaoDuongKm() != null) {
+            part.setChuKyBaoDuongKm(request.getChuKyBaoDuongKm());
+        }
 
         PhuTung saved = phuTungRepository.save(part);
         return mapToPartResponse(saved);
@@ -461,7 +471,7 @@ public class InventoryService {
     }
 
     private PartResponse mapToPartResponse(PhuTung p) {
-        return new PartResponse(
+        PartResponse res = new PartResponse(
                 p.getMaPhuTung(),
                 p.getMaPhuTungCode(),
                 p.getTenPhuTung(),
@@ -470,6 +480,9 @@ public class InventoryService {
                 p.getGiaBan(),
                 p.getTrangThai()
         );
+        res.setChuKyBaoDuongNgay(p.getChuKyBaoDuongNgay());
+        res.setChuKyBaoDuongKm(p.getChuKyBaoDuongKm());
+        return res;
     }
 
     private InventoryResponse mapToInventoryResponse(TonKho tk) {
